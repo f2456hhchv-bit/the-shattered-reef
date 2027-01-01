@@ -36,20 +36,26 @@ def heart(t,s):
         if i in(1,4,7,8,3):
             l=(x+(.42 if x<0 else -.42),yy-.10,.86+.015*math.sin(t*2+i));bpy.ops.mesh.primitive_uv_sphere_add(radius=.055,location=l,segments=16,ring_count=10);bpy.context.object.data.materials.append(glow('lan',(1,.55,.20),60));tube('handle',[(l[0],l[1],l[2]+.05),(l[0],l[1],l[2]+.30)],.008,m.m);point(l,6,(1,.5,.2),.06)
     sky((0,0,0));mist(.0105,(1,.80,.62),60,.35,(0,34),(110,100));z=ease(-1,9,t);camera((.55-.5*z,-1.5+4.2*z,1.15+.75*z),(0,26,4.6-.2*z),27,5.6,16);expo(.55-7*(1-ease(-.4,1.2,t)))
-# 9. the taking
+# 9. the taking: from the front, so the glove shuts over the light and her face goes with it
 def take(t,s):
-    become('nell');ez=C.ez;U=H.U;E=np.array([-.045,-.545,ez-.235]);gr=ease(1.75,2.25,t);pull=ease(2.35,4.0,t);b=beat(t+.2,.3)
-    def grip(tt):k=ease(-.3,1.75,tt);g=np.array([-.290,-.330,ez-.345])*(1-k)+(E+[-.088,.082,-.040])*k;p=ease(2.35,4.,tt);return g+np.array([-.05,.17,-.055])*p+np.array([.0022*n1(tt*1.9,1),.002*n1(tt*1.6,2),.0022*n1(tt*1.7,3)])
-    cu=lambda tt:.22+.95*ease(1.55,2.25,tt)
-    A=dict(head=lambda tt:(.02,.20+.02*n1(tt*.5,4),.0),lean=lambda tt:.13-.07*ease(2.3,4,tt),grip=lambda tt:(grip(tt),(.72,-.66,.24),(.52,.42,.74)),curl=(cu(t),cu(t)*1.1,cu(t)*.8),thumb=.35+.65*gr,pole=(-.50,-.05,ez-.55),gaze=lambda tt:(.02,-.22),wind=lambda tt:.12,face=lambda tt:H.add({U+'eye-left-closure':.22,U+'eye-right-closure':.28,U+'mouth-open':.10*ease(.8,1.6,tt)},H.lr('eyebrows-#-down',.5)))
-    C.captain(t,A);e=E+(grip(t)-grip(2.3))*(t>2.3);dim=1-.93*ease(2.0,2.9,t);ember(e,.036,(2.2+5*b)*dim+.5,t);point(e+np.array([0,-.005,.0]),(2.6+5.5*b)*dim+.12,(1,.46,.15),.034)
+    become('nell');ez=C.ez;U=H.U;E=np.array([-.020,-.440,ez-.215]);gr=ease(1.55,2.20,t);b=beat(t+.2,.3);fw=np.array([.36,-.20,.91]);pa=np.array([.10,-.97,-.20])
+    PN=pa-fw/np.linalg.norm(fw)*(pa@fw/np.linalg.norm(fw));PN=PN/np.linalg.norm(PN)
+    def grip(tt):
+        k=ease(-.35,1.45,tt);to=E-fw/np.linalg.norm(fw)*.066-PN*.045;g=(E+np.array([-.235,.13,-.235]))*(1-k)+to*k;p=ease(2.30,3.9,tt);return g+np.array([-.012,.115,-.055])*p+np.array([.0020*n1(tt*1.9,1),.0018*n1(tt*1.6,2),.0020*n1(tt*1.7,3)])
+    cu=lambda tt:.10+.18*(1-ease(.2,1.3,tt))+.50*ease(1.50,2.20,tt)
+    bl=ease(2.55,2.68,t)*(1-ease(2.74,3.0,t))
+    A=dict(head=lambda tt:(.03+.010*n1(tt*.5,4),.17-.03*ease(2.3,3.6,tt)+.010*n1(tt*.6,5),.03),lean=lambda tt:.11-.05*ease(2.3,3.9,tt),grip=lambda tt:(grip(tt),tuple(fw),tuple(pa)),curl=(.04+.87*gr,.06+.06*gr,.06+.36*gr),thumb=.10+.45*gr,pole=(-.55,.02,ez-.62),gaze=lambda tt:(-.03,-.20),wind=lambda tt:.14,
+        face=lambda tt:H.add({U+'eye-left-closure':.16+.84*bl,U+'eye-right-closure':.24+.76*bl,U+'mouth-open':.13*ease(.5,1.5,tt)*(1-ease(2.2,2.7,tt))},H.lr('eyebrows-#-down',.10+.45*ease(1.9,2.5,tt))))
+    C.captain(t,A);e=E+(grip(t)-grip(2.25))*(t>2.25);dim=1-.90*ease(1.75,2.75,t);ember(e,.030,(2.0+3.6*b)*dim+.6,t);point(e,(2.6+4.6*b)*dim+.16,(1,.46,.15),.026)
+    # light that gets past the glove still finds her, until it doesn't
+    l=area((E[0],E[1]-.03,E[2]+.05),(0,-.11,ez-.03),(.50+.55*b)*dim,.10,(1,.45,.15))
     q=np.random.default_rng(8);cm=NT('cord2');cm.set(Base_Color=(.46,.31,.23),Roughness=.4,Subsurface_Weight=.5,Subsurface_Scale=.006)
-    for i in range(16): # threads that held it, and snap
-        a=q.uniform(0,6.28);k=np.linspace(0,1,30);an=E+np.array([math.cos(a)*.030,math.sin(a)*.030,-.018]);br=ease(2.30+.05*(i%5),2.75+.05*(i%5),t);tp=an*(1-br)+(E+np.array([math.cos(a)*.075,math.sin(a)*.075,-.13]))*br;ft=E+np.array([math.cos(a+.6)*(.10+.1*q.random()),math.sin(a+.6)*.12,-.34]);X=tp[None]*(1-k[:,None])+ft[None]*k[:,None]+np.stack([np.sin(k*6+i)*.012,np.cos(k*5+i)*.010,0*k],1)*np.sin(k*np.pi)[:,None];tube('th',X,.0021+.0018*q.random(),cm.m)
-    area((-.9,.3,ez+.5),(0,-.2,ez-.1),7,.5,(.42,.60,.95));area((.6,-1.3,ez+.6),(0,-.3,ez-.2),1.6,.6,(.45,.6,.95));sky((.006,.004,.004))
-    for i in range(12):
-        p=(-q.uniform(4,7),q.uniform(-2.5,2.),ez+q.uniform(-1.,1.4));bpy.ops.mesh.primitive_uv_sphere_add(radius=.04,location=p,segments=12,ring_count=8);bpy.context.object.data.materials.append(glow('g',(1,.40,.12),q.uniform(1,5)*dim+.1))
-    z=ease(-.5,4.5,t);camera((1.02-.07*z,-.80,ez-.155+.02*z),tuple(E+np.array([-.02,.095,.060+.01*z])),60,3.4,1.06-.06*z);expo(.35)
+    for i in range(18): # threads that held it, and snap
+        a=i/18*6.283+q.uniform(-.1,.1);k=np.linspace(0,1,30);an=E+np.array([math.cos(a)*.027,math.sin(a)*.027,-.020]);d_=.045*(i%6);br=ease(2.22+d_,2.66+d_,t);tp=an*(1-br)+(E+np.array([math.cos(a)*.085,math.sin(a)*.075,-.15]))*br;ft=E+np.array([math.cos(a+.6)*(.10+.1*q.random()),math.sin(a+.6)*.12,-.36]);X=tp[None]*(1-k[:,None])+ft[None]*k[:,None]+np.stack([np.sin(k*6+i)*.012,np.cos(k*5+i)*.010,0*k],1)*np.sin(k*np.pi)[:,None];tube('th',X,.0016+.0015*q.random(),cm.m)
+    area((.85,.8,ez+.5),(0,-.04,ez),9,.5,(.42,.60,.95));area((-.9,.6,ez+.3),(0,-.04,ez),4,.4,(.42,.64,1.));sky((.006,.004,.004))
+    for i in range(14):
+        p=(q.uniform(-2.2,2.2),q.uniform(5,8),ez+q.uniform(-.9,1.2));bpy.ops.mesh.primitive_uv_sphere_add(radius=.04,location=p,segments=12,ring_count=8);bpy.context.object.data.materials.append(glow('g',(1,.40,.12),q.uniform(1,5)*(.25+.75*dim)))
+    z=ease(-.5,4.5,t);camera((.115-.03*z,-1.36+.07*z,ez-.205+.02*z),(-.008,-.20,ez-.105+.006*z),60,4.0,1.00-.10*z+.14*ease(2.3,3.2,t));expo(.20)
 # 10. what it is like to hold it
 def bundle(c,t,br):
     o=C.clothm('sack',(.10,.075,.045),(.27,.21,.13),1500,.2,.2);u=np.linspace(0,np.pi,60)[:,None];v=np.linspace(0,2*np.pi,90,endpoint=False)[None];D=np.stack([np.sin(u)*np.cos(v),np.sin(u)*np.sin(v),np.cos(u)*np.ones_like(v)],-1);f=vn(D.reshape(-1,3),1.9,5,7).reshape(60,90);fo=np.abs(vn(D.reshape(-1,3)*[1,1,.35],4.5,3,2).reshape(60,90));r=.062*(1+.10*f-.14*fo*np.sin(u)+.030*br);P=D*r[...,None]*[1,.92,1.05];P[:,:,2]+=.030*np.exp(-(u/.30)**2);g=grid('sack',P+c,None,True,2);g.visible_shadow=False;N_=NT('sackm');a=N_.attr('thin');n=N_.noise(95,6,.7);cl=N_.mix(N_.ramp(N_.noise(30,8),.3,.7),(.10,.072,.042),(.28,.215,.135));N_.set(Base_Color=cl,Roughness=.9,Normal=N_.bump(n,.0012,.8),Emission_Color=(1,.36,.085),Emission_Strength=N_.math('MULTIPLY',N_.math('ADD',a,.035),.9+7.*br));g.data.materials.append(N_.m);x=g.data.attributes.new('thin','FLOAT','POINT');x.data.foreach_set('value',(np.clip(.95-fo*4.2,0,1)**3*np.exp(-((u-1.3)/.9)**2)).astype('f4').reshape(-1))

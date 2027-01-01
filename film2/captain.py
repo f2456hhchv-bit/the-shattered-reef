@@ -32,7 +32,7 @@ def skin():
     pore=s.vor(900);big=s.vor(430);fine=s.noise(620,4,.7);cr=s.vor(380,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.5),.7),s.math('MULTIPLY',fine,.8));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(cr,0,.16),.75));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(big,.04,.30),.6));b=s.bump(h,.00040,.75);b=s.bump(s.noise(70,6,.6),.0016,.55,b);b=s.bump(s.math('MULTIPLY',ln,-1.),.0009,.7,b);b=s.bump(s.math('MULTIPLY',s.ramp(vw.outputs[1],.3,0),lip),.0011,.9,b);b=s.bump(H_,.0026,1.,b)
     ro=s.math('SUBTRACT',s.math('ADD',.50,s.math('MULTIPLY',s.math('SUBTRACT',m2,.5),.35)),s.math('MULTIPLY',s.attr('oil'),.17));ro=s.math('SUBTRACT',ro,s.math('MULTIPLY',tot,.12))
     s.set(Base_Color=base,Roughness=ro,Subsurface_Weight=.75,Subsurface_Radius=(1.,.32,.15),Subsurface_Scale=.0022,Specular_IOR_Level=.50,Normal=b,Coat_Weight=.10,Coat_Roughness=.24);return s.m
-HAIR_='nellhair3.npz';ARMR=.62;PLAIT=True;EXTRA=None
+CUT=dict(heavy=26,fold=(.060,.020),collar=True,ends=True,strap=True,buttons=True,open=1.,off=0.);HAIR_='nellhair3.npz';ARMR=.62;PLAIT=True;EXTRA=None
 SCARS=[(-.0335,ez+.046,-.0420,ez+.010,.0021),(-.0420,ez-.008,-.0520,ez-.060,.0025),(-.0520,ez-.060,-.0400,ez-.078,.0016)]
 def eyemat(blind):
     N.eyemat.__globals__['rng']=rng;m=N.eyemat()
@@ -168,7 +168,7 @@ def dress(r,Q,Hm):
         if thick:x=o.modifiers.new('t','SOLIDIFY');x.thickness=thick
         return o
     ax=lambda p:np.abs(p[:,0])
-    shell('coat',lambda i,p:.016+.010*max(0,1-abs(p[2]-.30)/.12)*(abs(p[0])>.2)+.004+.022*max(0,1-abs(abs(p[0])-.05)/.13)*(p[1]<0)*min(1,max(0,NZ+.01-p[2])/.05),lambda i,p:(p[:,2]<NZ+.018)&(p[:,2]>.02)&~((ax(p)<.040+.012*np.maximum(0,NZ-.01-p[:,2]))&(p[:,1]<-.03))&(hand[i]<.25)&(handL[i]<.25),wool,3,(.060,.020),thick=.005,heavy=26)
+    shell('coat',lambda i,p:CUT['off']+.016+.010*max(0,1-abs(p[2]-.30)/.12)*(abs(p[0])>.2)+.004+.022*max(0,1-abs(abs(p[0])-.05)/.13)*(p[1]<0)*min(1,max(0,NZ+.01-p[2])/.05),lambda i,p:(p[:,2]<NZ+.018)&(p[:,2]>.02)&~((ax(p)<(.040+.012*np.maximum(0,NZ-.01-p[:,2]))*CUT['open'])&(p[:,1]<-.03))&(hand[i]<.25)&(handL[i]<.25),wool,3,CUT['fold'],thick=.005,heavy=CUT['heavy'])
     shell('shirt',.006,lambda i,p:(p[:,2]<NZ+.004)&(p[:,2]>.10)&(ax(p)<.16),linen,2,(.05,.012))
     shell('glove',.0024,lambda i,p:(hand[i]>.02)|((lowR[i]>.3)&(p[:,0]<-.36)),leather(),2,(.02,.003))
     # the turned-back cuff, round the forearm
