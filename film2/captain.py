@@ -28,11 +28,11 @@ def skin():
     # lines: brow, crow's feet, round the mouth
     fw=s.n('TexWave',bands_direction='Z');fw.inputs['Scale'].default_value=27;fw.inputs['Distortion'].default_value=5.5;fw.inputs['Detail'].default_value=4;fw.inputs['Detail Scale'].default_value=1.1;s.l(s.obj(),fw.inputs['Vector']);ln=s.math('MULTIPLY',s.math('MULTIPLY',s.ramp(fw.outputs[1],.34,.0),s.attr('brow')),s.ramp(s.noise(48,3),.42,.66))
     axx=s.math('ABSOLUTE',x);cx,cz=s.math('SUBTRACT',axx,EYE[0][0]+.010),s.math('SUBTRACT',z,ez-.001);an=s.math('ARCTAN2',cz,cx);cw=s.math('SINE',s.math('ADD',s.math('MULTIPLY',an,19),s.math('MULTIPLY',s.noise(90,3),9)));ln=s.math('ADD',ln,s.math('MULTIPLY',s.ramp(cw,-.35,-1.),s.math('MULTIPLY',s.attr('crow'),.7)))
-    vw=s.n('TexWave',bands_direction='X');vw.inputs['Scale'].default_value=70;vw.inputs['Distortion'].default_value=3;vw.inputs['Detail'].default_value=3;s.l(s.obj(),vw.inputs['Vector']);ln=s.math('ADD',ln,s.math('MULTIPLY',s.math('MULTIPLY',s.ramp(vw.outputs[1],.22,0),s.attr('mth')),.28));base=s.mix(s.math('MULTIPLY',ln,.30),base,(.26,.11,.075))
-    pore=s.vor(900);big=s.vor(430);fine=s.noise(620,4,.7);cr=s.vor(380,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.5),.7),s.math('MULTIPLY',fine,.8));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(cr,0,.16),.75));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(big,.04,.30),.6));b=s.bump(h,.00040,.75);b=s.bump(s.noise(70,6,.6),.0016,.55,b);b=s.bump(s.math('MULTIPLY',ln,-1.),.0019,.9,b);b=s.bump(s.math('MULTIPLY',s.ramp(vw.outputs[1],.3,0),lip),.0011,.9,b);b=s.bump(H_,.0026,1.,b)
+    vw=s.n('TexWave',bands_direction='X');vw.inputs['Scale'].default_value=70;vw.inputs['Distortion'].default_value=3;vw.inputs['Detail'].default_value=3;s.l(s.obj(),vw.inputs['Vector']);ln=s.math('ADD',ln,s.math('MULTIPLY',s.math('MULTIPLY',s.ramp(vw.outputs[1],.22,0),s.attr('mth')),.28));base=s.mix(s.math('MULTIPLY',ln,.10),base,(.26,.11,.075))
+    pore=s.vor(900);big=s.vor(430);fine=s.noise(620,4,.7);cr=s.vor(380,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.5),.7),s.math('MULTIPLY',fine,.8));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(cr,0,.16),.75));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(big,.04,.30),.6));b=s.bump(h,.00040,.75);b=s.bump(s.noise(70,6,.6),.0016,.55,b);b=s.bump(s.math('MULTIPLY',ln,-1.),.0009,.7,b);b=s.bump(s.math('MULTIPLY',s.ramp(vw.outputs[1],.3,0),lip),.0011,.9,b);b=s.bump(H_,.0026,1.,b)
     ro=s.math('SUBTRACT',s.math('ADD',.50,s.math('MULTIPLY',s.math('SUBTRACT',m2,.5),.35)),s.math('MULTIPLY',s.attr('oil'),.17));ro=s.math('SUBTRACT',ro,s.math('MULTIPLY',tot,.12))
     s.set(Base_Color=base,Roughness=ro,Subsurface_Weight=.75,Subsurface_Radius=(1.,.32,.15),Subsurface_Scale=.0022,Specular_IOR_Level=.50,Normal=b,Coat_Weight=.10,Coat_Roughness=.24);return s.m
-SCARS=[(-.0335,ez+.046,-.0420,ez+.010,.0021),(-.0420,ez-.008,-.0520,ez-.060,.0025),(-.0520,ez-.060,-.0400,ez-.078,.0016),(.0140,ez-.080,.0230,ez-.101,.0013)]
+SCARS=[(-.0335,ez+.046,-.0420,ez+.010,.0021),(-.0420,ez-.008,-.0520,ez-.060,.0025),(-.0520,ez-.060,-.0400,ez-.078,.0016)]
 def eyemat(blind):
     N.eyemat.__globals__['rng']=rng;m=N.eyemat()
     if blind:
@@ -72,7 +72,7 @@ def rotated(C,root_t,HF,t,wind,lag=.16,soft=.55):
     # each point follows where the head was a moment ago, then the wind has it
     K=C.shape[1];out=np.empty_like(C)
     for k in range(K):
-        s_=k/(K-1);f=min(1,s_*1.15);R,T=HF(t-lag*f*f);R2,T2=HF(t);fall=soft*f*f;y=C[:,k]@R.T+T;y0=C[:,k]-C[:,0]+(C[:,0]@R2.T+T2);y=y*(1-fall)+y0*fall;ph=C[:,0]@np.array([37.,29,23]);a=f*f;sw=np.stack([np.sin(t*3.1+ph*.35-s_*3.2)*.5+np.sin(t*5.3+ph*.8-s_*5)*.28+wind*1.15+.55*n1(t*.9,3)*wind,np.cos(t*2.7+ph*.5-s_*3)*.30+.25*wind,np.sin(t*4.1+ph-s_*4)*.18+.30*wind],1)*.030*a;out[:,k]=y+sw
+        s_=k/(K-1);f=min(1,s_*1.15);R,T=HF(t-lag*f*f);R2,T2=HF(t);fall=soft*f*f;y=C[:,k]@R.T+T;y0=C[:,k]-C[:,0]+(C[:,0]@R2.T+T2);y=y*(1-fall)+y0*fall;ph=C[:,0]@np.array([14.,11,9]);a=f*f;sw=np.stack([np.sin(t*1.5+ph-s_*1.7)*.42+np.sin(t*2.5+ph*1.3-s_*2.4)*.13+wind*1.15+.40*n1(t*.5,3)*wind,np.cos(t*1.3+ph-s_*1.6)*.26+.25*wind,np.sin(t*1.9+ph-s_*2)*.12+.30*wind],1)*.030*a;out[:,k]=y+sw
     return out
 def hairmat2(name,col,grey):
     m=N.hairmat(name,col,.36,.42);t=m.node_tree;r=next(n for n in t.nodes if n.type=='VALTORGB');e=r.color_ramp.elements
@@ -153,8 +153,12 @@ def dress(r,Q,Hm):
     for b in J:
         if b.startswith(('wrist.L','finger','metacarpal')) and b.endswith('.L'):handL+=rig.WT[:,J.index(b)]
     lowR=rig.WT[:,J.index('lowerarm01.R')]+rig.WT[:,J.index('lowerarm02.R')]
-    def shell(name,off,keep,m,sub,fold=None,seed=0,thick=0):
-        o=H.part(name,v,['body']);ids=np.array(o['ids']);rest(o,P0[ids]);bm=bmesh.new();bm.from_mesh(o.data);bm.normal_update();bm.verts.ensure_lookup_table();k=keep(ids,P0[ids])
+    def shell(name,off,keep,m,sub,fold=None,seed=0,thick=0,heavy=0):
+        o=H.part(name,v,['body']);ids=np.array(o['ids']);rest(o,P0[ids]);bm=bmesh.new();bm.from_mesh(o.data);bm.verts.ensure_lookup_table();k=keep(ids,P0[ids])
+        if heavy: # thick cloth hangs over the body, it doesn't cling to it
+            tv=[w for w in bm.verts if abs(P0[ids[w.index]][0])<.175 and P0[ids[w.index]][2]<NZ+.03]
+            for _ in range(heavy):bmesh.ops.smooth_vert(bm,verts=tv,factor=.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+        bm.normal_update()
         for w in bm.verts:w.co=w.co+w.normal*(off(ids[w.index],P0[ids[w.index]]) if callable(off) else off)
         bmesh.ops.delete(bm,geom=[w for w in bm.verts if not k[w.index]],context='VERTS');bm.to_mesh(o.data);bm.free();o.data.materials.append(m);x=o.modifiers.new('s','SUBSURF');x.levels=0;x.render_levels=sub
         if fold:
@@ -162,7 +166,7 @@ def dress(r,Q,Hm):
         if thick:x=o.modifiers.new('t','SOLIDIFY');x.thickness=thick
         return o
     ax=lambda p:np.abs(p[:,0])
-    shell('coat',lambda i,p:.016+.010*max(0,1-abs(p[2]-.30)/.12)*(abs(p[0])>.2)+.004,lambda i,p:(p[:,2]<NZ+.018)&(p[:,2]>.02)&~((ax(p)<.040+.088*np.maximum(0,NZ-.01-p[:,2]))&(p[:,1]<-.03))&(hand[i]<.25)&(handL[i]<.25),wool,3,(.045,.040),thick=.005)
+    shell('coat',lambda i,p:.016+.010*max(0,1-abs(p[2]-.30)/.12)*(abs(p[0])>.2)+.004+.022*max(0,1-abs(abs(p[0])-.05)/.13)*(p[1]<0)*min(1,max(0,NZ+.01-p[2])/.05),lambda i,p:(p[:,2]<NZ+.018)&(p[:,2]>.02)&~((ax(p)<.040+.012*np.maximum(0,NZ-.01-p[:,2]))&(p[:,1]<-.03))&(hand[i]<.25)&(handL[i]<.25),wool,3,(.060,.020),thick=.005,heavy=26)
     shell('shirt',.006,lambda i,p:(p[:,2]<NZ+.004)&(p[:,2]>.10)&(ax(p)<.16),linen,2,(.05,.012))
     shell('glove',.0024,lambda i,p:(hand[i]>.02)|((lowR[i]>.3)&(p[:,0]<-.36)),leather(),2,(.02,.003))
     # the turned-back cuff, round the forearm
@@ -188,7 +192,7 @@ def dress(r,Q,Hm):
     X=np.array(rows);from scipy.ndimage import gaussian_filter;X[:,:,1]=gaussian_filter(X[:,:,1],(3,1.5))-.004;ms=lambda X:(X.reshape(-1,3)@sR.T+sT).reshape(X.shape);o=grid('strap',ms(X),leather(),False,2,.005);rest(o,X.reshape(-1,3));bk=metal('buckle',(.62,.42,.17),.36);c=X[17,3]+[0,-.006,0];dd=np.array([d[0],0,d[1]]);n3=np.array([nn[0],0,nn[1]])
     tube('bk',ms(np.array([c+dd*a*.024+n3*b*.030 for a,b in((-1,-1),(-1,1),(1,1),(1,-1))])),.0034,bk,True);tube('bk2',ms(np.array([c-dd*.024,c+dd*.027+[0,-.003,0]])),.0024,bk)
     for z_ in(NZ-.055,NZ-.095,NZ-.135,NZ-.175):
-        x_=.062+.088*max(0,NZ-.01-z_)*1.1;h=bt.ray_cast(Vector((x_,-.6,z_)),Vector((0,1,0)));q_=ms(np.array([[x_+.012,h[0].y-.030,z_]]))[0];bpy.ops.mesh.primitive_uv_sphere_add(radius=.0088,location=q_,segments=24,ring_count=12);k=bpy.context.object;k.scale=(1,.5,1);k.data.materials.append(bk);bpy.ops.object.shade_smooth()
+        x_=.064+.012*max(0,NZ-.01-z_);h=bt.ray_cast(Vector((x_,-.6,z_)),Vector((0,1,0)));q_=ms(np.array([[x_+.012,h[0].y-.043,z_]]))[0];bpy.ops.mesh.primitive_uv_sphere_add(radius=.0088,location=q_,segments=24,ring_count=12);k=bpy.context.object;k.scale=(1,.5,1);k.data.materials.append(bk);bpy.ops.object.shade_smooth()
     u,w_=np.meshgrid(np.linspace(0,np.pi,24),np.linspace(0,2*np.pi,40,endpoint=False),indexing='ij');q=1+.10*np.sin(w_*3+u*4)+.06*np.sin(w_*7-u*3);X=np.stack([.002+.022*np.sin(u)*np.cos(w_)*q,-.117+.014*np.cos(u)*q,NZ+.002+.017*np.sin(u)*np.sin(w_)*q],-1);o=grid('knot',mv(X),must,True,2);rest(o,X.reshape(-1,3))
 def sway(t,g):
     # the lantern hangs from the hand and swings a little behind it
