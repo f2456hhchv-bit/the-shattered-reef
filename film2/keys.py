@@ -8,6 +8,11 @@ def snap(p):
     dg=bpy.context.evaluated_depsgraph_get();D={};n=0
     for o in bpy.context.scene.collection.all_objects:
         M=np.array(o.matrix_world)
+        # mist and thrown spray are see-through: what lies behind them sets the path
+        if o.data is not None and getattr(o.data,'materials',None) and o.data.materials[0] and o.data.materials[0].name.startswith(('mist','pl.')) or o.name.split('.')[0]=='pl':continue
+        if o.name=='sea':
+            # the sea is an even grid: every other point will do, and its faces needn't be stored
+            e=o.evaluated_get(dg);me=e.to_mesh();q=int(round(len(me.vertices)**.5));v=np.zeros(q*q*3,'f4');me.vertices.foreach_get('co',v);v=v.reshape(q,q,3)[::2,::2].reshape(-1,3)@M[:3,:3].T+M[:3,3];D['g000_v']=v.astype('f4');e.to_mesh_clear();continue
         if o.type in('MESH','CURVE'):
             e=o.evaluated_get(dg);me=e.to_mesh()
             if me is None or not len(me.polygons):continue

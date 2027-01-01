@@ -32,6 +32,7 @@ def skin():
     pore=s.vor(900);big=s.vor(430);fine=s.noise(620,4,.7);cr=s.vor(380,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.5),.7),s.math('MULTIPLY',fine,.8));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(cr,0,.16),.75));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(big,.04,.30),.6));b=s.bump(h,.00040,.75);b=s.bump(s.noise(70,6,.6),.0016,.55,b);b=s.bump(s.math('MULTIPLY',ln,-1.),.0009,.7,b);b=s.bump(s.math('MULTIPLY',s.ramp(vw.outputs[1],.3,0),lip),.0011,.9,b);b=s.bump(H_,.0026,1.,b)
     ro=s.math('SUBTRACT',s.math('ADD',.50,s.math('MULTIPLY',s.math('SUBTRACT',m2,.5),.35)),s.math('MULTIPLY',s.attr('oil'),.17));ro=s.math('SUBTRACT',ro,s.math('MULTIPLY',tot,.12))
     s.set(Base_Color=base,Roughness=ro,Subsurface_Weight=.75,Subsurface_Radius=(1.,.32,.15),Subsurface_Scale=.0022,Specular_IOR_Level=.50,Normal=b,Coat_Weight=.10,Coat_Roughness=.24);return s.m
+HAIR_='nellhair3.npz';ARMR=.62;PLAIT=True;EXTRA=None
 SCARS=[(-.0335,ez+.046,-.0420,ez+.010,.0021),(-.0420,ez-.008,-.0520,ez-.060,.0025),(-.0520,ez-.060,-.0400,ez-.078,.0016)]
 def eyemat(blind):
     N.eyemat.__globals__['rng']=rng;m=N.eyemat()
@@ -43,7 +44,7 @@ def rest(o,p):x=o.data.attributes.new('rest','FLOAT_VECTOR','POINT');x.data.fore
 back=lambda q:np.stack([q[:,0],q[:,2],-q[:,1]],1)*10      # to the loader's axes
 # ---------- hair, worked out once on the resting head, then moved
 def resthair():
-    c=os.path.join('/tmp','nellhair3.npz')
+    c=os.path.join('/tmp',HAIR_)
     if os.path.exists(c):z=np.load(c);return [z[k] for k in z.files]
     rng=np.random.default_rng(8);o=H.part('tmp',H.shape(OLD),['body']);me=o.data;p=P0[np.array(o['ids'])];bm=bmesh.new();bm.from_mesh(me);bvh=BVHTree.FromBMesh(bm);me.calc_loop_triangles();T=np.array([t.vertices[:] for t in me.loop_triangles]);c_=p[T].mean(1);line=np.interp(c_[:,1],[-.145,-.105,-.075,-.045,-.01,.04],[.066,.060,.034,.006,-.020,-.055]);ok=(c_[:,2]-ez>line)&(c_[:,2]>.60)&~((np.abs(c_[:,0])>.079)&(c_[:,2]<ez+.014)&(c_[:,1]<-.005));T=T[ok];A=np.linalg.norm(np.cross(p[T[:,1]]-p[T[:,0]],p[T[:,2]]-p[T[:,0]]),axis=1)
     def roots(n):i=rng.choice(len(T),n,p=A/A.sum());u=rng.random((n,2));m=u.sum(1)>1;u[m]=1-u[m];return p[T[i,0]]+(p[T[i,1]]-p[T[i,0]])*u[:,:1]+(p[T[i,2]]-p[T[i,0]])*u[:,1:]
@@ -92,7 +93,8 @@ def captain(t,A):
     spine(r,t,A)
     for sd in 'LR':r.turn('clavicle.'+sd,rig.rot((0,1,0),(.04+.014*math.sin(t*1.55))*(1 if sd=='L' else -1)))
     r.turn('upperarm01.L',rig.rot((0,1,0),.62));grip,fwd,palm=A['grip'](t)
-    if grip is not None:r.arm('R',grip,A.get('pole',(-.42,-.02,.10)));r.hand('R',fwd,palm,(1.05,1.45,.95),1.)
+    if grip is not None:r.arm('R',grip,A.get('pole',(-.42,-.02,.10)));r.hand('R',fwd,palm,A.get('curl',(1.05,1.45,.95)),A.get('thumb',1.))
+    else:r.turn('upperarm01.R',rig.rot((0,1,0),-ARMR))
     r.solve();ex=H.add(OLD,A['face'](t));Pn=H.toz(H.shape(ex));Q=r.skin(Pn);hR,hT=r.G['head'];Hm=Matrix([[*map(float,hR[i]),float(hT[i])] for i in range(3)]+[[0,0,0,1]])
     v=back(Q);b=H.part('nell',v,['body'],2);ids=np.array(b['ids']);p=P0[ids];me=b.data;rest(b,p)
     g=lambda c,r_:np.exp(-((p-np.array(c))**2/np.array(r_)**2).sum(1));q=p.copy();q[:,0]=np.abs(q[:,0]);gs=lambda c,r_:np.exp(-((q-np.array(c))**2/np.array(r_)**2).sum(1));face=p[:,2]>ez-.13;fy=p[face][:,1].min()
@@ -121,8 +123,8 @@ def captain(t,A):
             if h[0] is None:continue
             vi=fa_[h[2]][1];wg=np.array(mathutils.interpolate.poly_3d_calc([Vector(p[j]) for j in vi],h[0]));base=wg@np.array([Q[ids[j]] for j in vi]);d=np.array([sd*(.40+.8*tt)+en[1]*.22,-.30,.75*(1-tt)**1.3-.30*tt+en[2]*.22]);d/=np.linalg.norm(d);n=np.array(h[1]);l=.0078*(.5+.8*e[1])*(1-.2*tt);s_=np.linspace(0,1,6)[:,None];C.append(base+(d*l*s_+n*(.0016*np.sin(s_*2.4))+np.array([sd*.0008,0,-.0015])*s_**2)@hR.T)
     strands('brows',np.array(C),.000062,.000014,hairmat2('brow',(.060,.016,.007),.22))
-    hc,bc,beads=resthair();red=hairmat2('red',(.150,.026,.008),.17);strands('hair',rotated(hc,0,HF,t,A['wind'](t)),.000064,.00002,red);strands('plait',rotated(bc,0,HF,t,A['wind'](t)*.3,.20,.35),.00007,.00003,red);bm_=metal('bead',(.70,.45,.16),.34)
-    for j,c in enumerate(beads):
+    hc,bc,beads=resthair() if HAIR_ else (None,None,[]);red=hairmat2('red',(.150,.026,.008),.17);HAIR_ and strands('hair',rotated(hc,0,HF,t,A['wind'](t)),.000064,.00002,red);PLAIT and strands('plait',rotated(bc,0,HF,t,A['wind'](t)*.3,.20,.35),.00007,.00003,red);EXTRA and EXTRA(t,A,HF,hR,hT,rotated);bm_=metal('bead',(.70,.45,.16),.34)
+    for j,c in enumerate(beads if PLAIT else []):
         q_=rotated(bc[:1]*0+c[None,None]+np.zeros((1,bc.shape[1],3)),0,HF,t,A['wind'](t)*.3,.20,.35)[0,34 if j%2==0 else 25];th=np.linspace(0,2*np.pi,24,endpoint=False);X=np.array([[(rr*math.cos(a),rr*math.sin(a),zz) for a in th] for rr,zz in((.0048,-.0055),(.0068,-.0045),(.0074,0),(.0068,.0045),(.0048,.0055))]);o=grid('bead',X,bm_,True,1);o.location=q_
     ht=hat2(ez);ht.matrix_world=Hm@Matrix.Translation(Vector((0,-.046,ez+.050)))@(mathutils.Euler((-.07,.07,.09)).to_matrix().to_4x4())
     dress(r,Q,Hm);return r,Q,Hm
