@@ -15,9 +15,9 @@ def walk(ph,amp=1.):
         r.turn('spine05',rig.rot((0,0,1),.10*math.sin(ph*6.283)*amp));r.turn('spine02',rig.rot((0,0,1),-.16*math.sin(ph*6.283)*amp))
     return f
 def hero(ph,amp=1.,who='hero',t=0.,pose=None):
-    W.become(who);A=dict(head=lambda tt:(0.,.06,0.),lean=lambda tt:.05*amp,grip=lambda tt:(None,None,None),gaze=lambda tt:(0,0),wind=lambda tt:.3*amp+.15*math.sin(ph*12.57),face=lambda tt:{},body=walk(ph,amp) if pose is None else pose)
+    W.become(who);LK=dict(shirt=((.30,.25,.17),(.58,.50,.37)),leg=((.022,.032,.060),(.075,.105,.170)),boot=None,skirt=.335,gap=.24,flare=1.,dress=False,belt=True,bare=False)|W.CREW[who].get('look',{});A=dict(head=lambda tt:(0.,.06,0.),lean=lambda tt:.05*amp,grip=lambda tt:(None,None,None),gaze=lambda tt:(0,0),wind=lambda tt:.3*amp+.15*math.sin(ph*12.57),face=lambda tt:{},body=walk(ph,amp) if pose is None else pose)
     if pose is not None:A|=dict(head=lambda tt:pose.head,lean=lambda tt:pose.lean,wind=lambda tt:pose.wind,still=True)
-    before=set(bpy.data.objects);r,Q,Hm=C.captain(t,A);W.strip('strap','bk','bk2','cbraid','cb','glove','cuff');[bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('shirt')];lin=C.clothm('shirt',(.30,.25,.17),(.58,.50,.37),1900,.1,.2);J=rig.ORDER;wt=lambda *n:sum(rig.WT[:,J.index(b)] for b in J if b.startswith(n));leg=wt('upperleg','lowerleg','foot','toe','pelvis');low=wt('lowerleg02','foot','toe');lo1=wt('lowerleg01');P0=C.P0;v=C.back(Q)
+    before=set(bpy.data.objects);r,Q,Hm=C.captain(t,A);W.strip('strap','bk','bk2','cbraid','cb','glove','cuff');[bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('shirt')];lin=C.clothm('shirt',*LK['shirt'],1900,.1,.2);J=rig.ORDER;wt=lambda *n:sum(rig.WT[:,J.index(b)] for b in J if b.startswith(n));leg=wt('upperleg','lowerleg','foot','toe','pelvis');low=wt('lowerleg02','foot','toe');lo1=wt('lowerleg01');P0=C.P0;v=C.back(Q)
     hnd=wt('wrist','finger','metacarpal')
     def skinless(nm,cut):
         for o in list(bpy.data.objects):
@@ -29,8 +29,8 @@ def hero(ph,amp=1.,who='hero',t=0.,pose=None):
         bmesh.ops.delete(bm,geom=[w for w in bm.verts if not k[w.index]],context='VERTS');bm.to_mesh(o.data);bm.free();o.data.materials.append(m);x=o.modifiers.new('s','SUBSURF');x.levels=0;x.render_levels=sub;return o
     shell('shirt2',.007,lambda i,p:(p[:,2]<C.NZ+.0)&(p[:,2]>.05)&(np.abs(p[:,0])<.085)&(p[:,1]<-.01),lin)
     skinless('nell',lambda i,p:(leg[i]>.05)|((p[:,2]<C.NZ+.0)&(hnd[i]<.15)))
-    den=C.clothm('denim',(.022,.032,.060),(.075,.105,.170),1300,.15,.4);shell('trousers',lambda p:.013+.006*math.sin(p[2]*60),lambda i,p:(p[:,2]<.10)&(p[:,2]>-.56)&(leg[i]>.2),den);tro=bpy.data.objects[-1] if 0 else next(o for o in bpy.data.objects if o.name.startswith('trousers') and o not in before)
-    bt=C.leather();shell('boots',lambda p:.017+.010*max(0,1-abs(p[2]+.42)/.05),lambda i,p:(p[:,2]<-.40)&(p[:,2]>C.P0[C.BODY][:,2].min()+.055)&((low[i]+lo1[i])>.3),bt)
+    den=C.clothm('denim',*LK['leg'],1300,.15,.4);shell('trousers',lambda p:.013+.006*math.sin(p[2]*60),lambda i,p:(p[:,2]<.10)&(p[:,2]>-.56)&(leg[i]>.2),den);tro=bpy.data.objects[-1] if 0 else next(o for o in bpy.data.objects if o.name.startswith('trousers') and o not in before)
+    bt=C.leather() if LK['boot'] is None else C.clothm('bootm',*LK['boot'],900,.05,.1);shell('boots',lambda p:.017+.010*max(0,1-abs(p[2]+.42)/.05),lambda i,p:(p[:,2]<-.40)&(p[:,2]>C.P0[C.BODY][:,2].min()+.055)&((low[i]+lo1[i])>.3),bt)
     # the foot of each boot: a proper last, a welt and a heel
     dk=NT('sole');dk.set(Base_Color=(.016,.011,.008),Roughness=.7)
     for sd in 'LR':
@@ -38,9 +38,9 @@ def hero(ph,amp=1.,who='hero',t=0.,pose=None):
         u=np.linspace(0,1,26)[:,None];a_=np.linspace(0,6.283,36,endpoint=False)[None];wd=np.interp(u,[0,.06,.25,.5,.72,.92,1],[.006,.032,.040,.039,.049,.036,.004]);hi=np.interp(u,[0,.06,.22,.42,.70,.92,1],[.02,.095,.125,.100,.066,.050,.018]);Y=y0+(y1-y0)*u;xc=cx0+sg*.012*np.sin(u*3.1);X=np.stack([xc+np.cos(a_)*wd,Y*np.ones_like(a_),zb+.004+hi*(.5+.5*np.sin(a_))**.8],-1);f_=lambda P:(P.reshape(-1,3)@FR.T+FT).reshape(P.shape);o=grid('shoe',f_(X),bt,True,1);C.rest(o,X.reshape(-1,3))
         S2=np.stack([xc+np.cos(a_)*(wd+.005),Y*np.ones_like(a_),zb-.006+.010*(.5+.5*np.sin(a_))*np.ones_like(u)],-1);grid('welt',f_(S2),dk.m,True,1);hl=np.array([[(cx0+math.cos(q)*.036,y0-.040+math.sin(q)*.034,zb-.006-h_) for q in np.linspace(0,6.283,24,endpoint=False)] for h_ in(0,.022)]);grid('heel',f_(hl),dk.m,True)
     # and the skirts of the coat, which the legs push about
-    th=np.linspace(.24,6.283-.24,110);rows=[];wool=C.clothm('coat',*W.CREW[who]['cloth']['coat']);R_,T_=r.G['spine05'];S_=math.sin(ph*6.283)*amp if pose is None else pose.skirt
+    th=np.linspace(LK['gap'],6.283-LK['gap'],110);rows=[];wool=C.clothm('coat',*W.CREW[who]['cloth']['coat']);R_,T_=r.G['spine05'];S_=math.sin(ph*6.283)*amp if pose is None else pose.skirt
     for k in np.linspace(0,1,16):
-        z=.10-.335*k;rx=.170+.052*k**.8;ry=.130+.066*k**.8;f=1+.045*k*np.sin(th*9+1)+.03*k*np.sin(th*17);side=np.sin(th);front=np.cos(th);push=.13*S_*side*front*k**1.5*np.abs(side)**.3+.030*amp*k**2*(front<0)*(1+math.sin(ph*12.57));rows.append(np.stack([side*rx*f,-.012-front*ry*f+np.where(front>0,-np.maximum(0,S_*side)*.20*k**1.1,np.maximum(0,-S_*side)*.17*k**1.1)*1.,z+.018*k*np.cos(th*2+ph*6.283)*amp+0*th],1))
+        z=.10-LK['skirt']*k;fl=LK['flare'];rx=.170+.052*fl*k**.8;ry=.130+.066*fl*k**.8;f=1+.045*k*np.sin(th*9+1)+.03*k*np.sin(th*17);side=np.sin(th);front=np.cos(th);push=.13*S_*side*front*k**1.5*np.abs(side)**.3+.030*amp*k**2*(front<0)*(1+math.sin(ph*12.57));rows.append(np.stack([side*rx*f,-.012-front*ry*f+np.where(front>0,-np.maximum(0,S_*side)*.20*k**1.1,np.maximum(0,-S_*side)*.17*k**1.1)*1.,z+.018*k*np.cos(th*2+ph*6.283)*amp+0*th],1))
     X=np.array(rows);o=grid('skirt',(X.reshape(-1,3)@R_.T+T_).reshape(X.shape),wool,False,1,.008);C.rest(o,X.reshape(-1,3));sw=o.modifiers.new('sw','SHRINKWRAP');sw.target=tro;sw.wrap_method='NEAREST_SURFACEPOINT';sw.wrap_mode='OUTSIDE';sw.offset=.016;o.modifiers.move(len(o.modifiers)-1,0);bl=metal('bkl',(.70,.48,.18),.35);b_=[];tb=C.leather()
     be=np.array([[(math.sin(a)*.158,-.012-math.cos(a)*.122,.085+dz) for a in np.linspace(0,6.283,80,endpoint=False)] for dz in(-.024,.024)]);tube('belt',(be.mean(0)@R_.T+T_),.019,tb,True);q=Vector((np.array([0,-.152,.085])@R_.T+T_).tolist());box('bkl',q,(.026,.010,.022),bl,0,.006)
     for m_ in bpy.data.materials:

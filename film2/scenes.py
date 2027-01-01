@@ -49,6 +49,7 @@ def world(T,o):
                       beam=2.5*(1-abs(y)**2.6)**.75+.05;keel=-1.1+2.5*abs(y)**3.2;sheer=1.35+1.55*abs(y)**2.4;ang=q*1.45;row.append((sd*(beam*math.sin(ang)**.85+(.05 if e==0 else 0)+(.02)),y*8.3*(1+.06*q),keel+(sheer-keel)*(1-math.cos(ang))/(1-math.cos(1.45))))
                   rows.append(row);pk.append(j)
           O.append(grid('h',np.array(rows),hw.m,thick=.07));O.append(tube('gun',np.array(rows[-1]),.085,hw.m))
+      for e_ in(-1,1):O.append(tube('stem',np.array([(0,e_*8.3*(1+.06*q)+e_*.02,1.40+(2.90-1.40)*(1-math.cos(q*1.45))/(1-math.cos(1.45))) for q in np.linspace(-.02,1.06,12)]),.15,hw.m))
       dk=np.array([[(x*2.35*(1-abs(y)**2.6)**.75,y*7.4,.35+.9*abs(y)**2.6) for x in np.linspace(-1,1,9)] for y in np.linspace(-.97,.97,30)]);O.append(grid('deck',dk,hw.m))
       for y in(-4.6,-2,.8,3.6):O.append(tube('th',[(-2.2,y,.85),(2.2,y,.85)],.11,hw.m))
       mast=(0,.6,11.2);O.append(tube('mast',[(0,.5,0),(0,.55,6),mast],.13,hw.m));O.append(tube('yard',[(-3.5,.25,9.9),(0,.15,10.05),(3.5,.25,9.9)],.085,hw.m));O.append(tube('boom',[(-3.6,.2,3.2),(3.6,.2,3.2)],.07,hw.m))
@@ -122,6 +123,13 @@ def world(T,o):
         p=W(np.array(hi[0])+[0,-1.2,2.2]);bpy.ops.mesh.primitive_uv_sphere_add(radius=.16,location=p,segments=8,ring_count=6);bpy.context.object.data.materials.append(lampm if dim(x)>.5 else plank);l=bpy.data.lights.new('l','POINT');l.energy=260*dim(x);l.color=(1,.45,.15);l.shadow_soft_size=.2;link(bpy.data.objects.new('l',l)).location=p
   else:
     for a in G_('ships',[]):ship(*a[0],**a[1])
+  # every boat rides the water that is really under it, and no water comes inside the hull
+  bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(sea.evaluated_get(dg));sea.modifiers.clear();sea.data=me;n=len(me.vertices);P=np.zeros(n*3,'f4');me.vertices.foreach_get('co',P);P=P.reshape(-1,3).astype(float);off=np.array(sea.location)
+  for root in [o for o in bpy.data.objects if o.name.split('.')[0]=='ship' and o.type=='EMPTY']:
+      c=np.array(root.location);yaw=root.rotation_euler[2];sz=root.scale[0];d=(P[:,:2]+off[:2]-c[:2])/sz;k=np.flatnonzero((np.abs(d)<13).all(1));x=d[k,0]*math.cos(yaw)+d[k,1]*math.sin(yaw);y=-d[k,0]*math.sin(yaw)+d[k,1]*math.cos(yaw);z=P[k,2]+off[2];w=np.exp(-(x/2.6)**4-(y/8.2)**4);A_=np.stack([np.ones(len(k)),x,y],1);q=np.linalg.solve((A_*w[:,None]).T@A_+np.eye(3)*1e-6,(A_*w[:,None]).T@z)
+      extra=G_('heave',lambda x,y:0)(c[0],c[1]);root.location[2]=q[0]-.05*sz+extra;root.rotation_euler[0]+=math.atan(q[2]/sz)*.92;root.rotation_euler[1]-=math.atan(q[1]/sz)*.75
+      e=2.5*np.maximum(0,1-np.minimum(1,np.abs(y)/8.3)**2.6)**.75-.30;inn=(np.abs(x)<e)&(np.abs(y)<7.9);P[k[inn],2]=np.minimum(P[k[inn],2],(q[0]+q[1]*x+q[2]*y)[inn]-2.3*sz-off[2])
+  me.vertices.foreach_set('co',P.astype('f4').ravel());me.update()
   return W_
 
 def moonskin(name,e,warm=0.,sc=1.):
@@ -210,7 +218,7 @@ def plume(x,y,a,w,seed,dens=1.):
         link(bpy.data.objects.new('pl',me),m.m)
 def fall(T,s):
     b=max(0,T-.55);C=(0,1150,215);R=265;S=[(-3.6,26),(10,43),(-15,53),(4,75),(24,81),(-30,93)];q=np.random.default_rng(5);ax=[(lambda v:tuple(v/np.linalg.norm(v)))(q.normal(0,1,3)) for _ in range(10)];sp=q.uniform(.10,.34,10)*q.choice([-1,1],10);hv=sum(math.sin(max(0,T-t-.9)*1.9)*math.exp(-max(0,T-t-.9)*.5)*min(1,max(0,T-t-.9)) for x,y,t in LAND_[:4])
-    world(T,dict(ships=[(((x,y,-.1),.10*math.sin(i*2.),.05,.02,1,i+1),dict(rock=1+.6*min(3,b),vel=(0,-.4),lamp=1.2)) for i,(x,y) in enumerate(S)],wave=2.7+.45*min(b,4),heave=lambda x,y:.9*hv,tip=lambda x,y:.07*hv,foam=(.30,.30,.29)))
+    world(T,dict(ships=[(((x,y,-.1),.10*math.sin(i*2.),.05,.02,1,i+1),dict(rock=1+.6*min(3,b),vel=(0,-.4),lamp=1.2)) for i,(x,y) in enumerate(S)],wave=2.7+.45*min(b,4),heave=lambda x,y:.25*hv,tip=lambda x,y:.07*hv,foam=(.30,.30,.29)))
     def place(i,c):
         x,y,t=LAND_[i];c=np.array(c);d=c/np.linalg.norm(c);tt=t-.0;u=min(1,b/tt);zl=-R*.10+np.array([26,34,20,30,55,20,24,40,30,50])[i]-C[2];out=c+d*(150*(1-math.exp(-b*2.2)));h=1-(1-u)**1.7;tx=np.array([x-C[0],y-C[1],0]);p=out*(1-h)+tx*h;zz=out[2]+70*b*(1-u)-(out[2]-zl)*u**2.4;after=max(0,b-tt);p[2]=zz if b<tt else zl-10*(1-math.exp(-after*2))+5*math.sin(after*2.2)*math.exp(-after*.8);return p,ax[i],sp[i]*(min(b,tt)*3.0+.25*(1-math.exp(-after*2)))
     fl=math.exp(-b*1.15) if b>0 else 0;rock=None

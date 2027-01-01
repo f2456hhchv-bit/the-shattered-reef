@@ -123,8 +123,8 @@ def wrapcloth(ez):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=48,ring_count=24,location=(0,0,.030));o=bpy.context.object;o.scale=(.090,.108,.075);bpy.ops.object.shade_smooth();o.data.materials.append(m);rest_(o,np.array([v.co[:] for v in o.data.vertices])*.1);o.parent=root;root.location.z+=.01;return root
 def rings(t,A,HF,hR,hT,rotated):
     gm=metal('ring',(.85,.58,.20),.22)
-    for sd in(-1,1):
-        e=C.P0[C.BODY];k=e[(e[:,0]*sd>.060)&(np.abs(e[:,2]-C.ez+.030)<.014)];c=k[np.argmax(k[:,0]*sd)];c=c+np.array([sd*.001,-.002,-.004]);a=np.linspace(0,2*np.pi,40,endpoint=False);X=np.stack([c[0]+sd*.003+0*a,c[1]+.013*np.sin(a),c[2]-.013+.013*np.cos(a)],1);tube('ring',X@hR.T+hT,.0013,gm,True)
+    for sd in(-1,1):   # each goes through the lobe itself, which is the lowest part of the ear
+        e=C.P0[C.BODY];k=e[(e[:,0]*sd>.074)&(e[:,2]<C.ez-.030)&(e[:,2]>C.ez-.060)];c=k[np.argmin(k[:,2])];c=np.array([c[0]-sd*.0015,c[1],c[2]+.0045]);a=np.linspace(0,2*np.pi,40,endpoint=False);X=np.stack([c[0]+.0035*np.sin(a),c[1]+.0095*np.sin(a),c[2]-.0100+.0100*np.cos(a)],1);tube('ring',X@hR.T+hT,.0012,gm,True)
 CREW=dict(
  bram=dict(face=H.add({M+'caucasian-male-old':.85,M+'caucasian-male-young':.15,M+'universal-male-old-averagemuscle-maxweight':.35,M+'universal-male-old-averagemuscle-averageweight':.65},{'head/head-square':.35,'nose/nose-scale-horiz-incr':.45,'nose/nose-volume-incr':.45,'forehead/forehead-scale-vert-decr':.2},b('eyes/#-eye-bag-incr',.55),b('eyes/#-eye-eyefold-down',.5),b('cheek/#-cheek-volume-incr',.2)),
    hat=knit,tone=(1.02,.86,.82),haircol=((.20,.15,.11),.75),hair=False,cloth=dict(coat=((.016,.022,.028),(.050,.062,.070)),scarf=((.05,.055,.05),(.14,.15,.13))),
