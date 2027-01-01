@@ -1,0 +1,48 @@
+name: Draw an island
+# Draws the ground of an island in tiles on GitHub's free standard machines. Only the last job can write, and it only adds pictures to the film-out branch.
+on:
+  push:
+    branches: [film-farm]
+    paths: [land.json]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {list: "${{ steps.p.outputs.list }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          j=json.load(open('land.json'));t=j['tiles'];n=j['each'];print('list='+json.dumps([dict(i=i,isle=j['isle'],spp=j['spp'],tiles=' '.join(map(str,t[i::-(-len(t)//n)]))) for i in range(-(-len(t)//n))]))
+          P
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {j: "${{ fromJson(needs.plan.outputs.list) }}"}
+    name: ${{ matrix.j.isle }} ${{ matrix.j.i }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 && bash film2/setup.sh
+      - run: cd film2 && python landrun.py ${{ matrix.j.isle }} ${{ matrix.j.spp }} ../out ${{ matrix.j.tiles }} | grep -v "render  "
+      - uses: actions/upload-artifact@v4
+        with: {name: "land-${{ matrix.j.isle }}-${{ matrix.j.i }}", path: out, retention-days: 2, compression-level: 1}
+  save:
+    needs: draw
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "land-*", path: new, merge-multiple: true}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git clone -q --depth 1 -b film-out "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" film
+          mkdir -p film/land && cp new/* film/land/ && cd film && git add -A && git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR@users.noreply.github.com" commit -qm "Add island tiles" && git push -q origin film-out

@@ -84,6 +84,7 @@ def hairmat2(name,col,grey):
 def captain(t,A):
     r=rig.Rig(P0);HFc={}
     def HF(tt):
+        if A.get('still'):return r.G['head']
         k=round(tt,4)
         if k not in HFc:
             q=rig.Rig.__new__(rig.Rig);q.__dict__.update(R0.__dict__);q.L={};spine(q,tt,A);q.solve();HFc[k]=q.G['head']
@@ -95,6 +96,7 @@ def captain(t,A):
     r.turn('upperarm01.L',rig.rot((0,1,0),.62));grip,fwd,palm=A['grip'](t)
     if grip is not None:r.arm('R',grip,A.get('pole',(-.42,-.02,.10)));r.hand('R',fwd,palm,A.get('curl',(1.05,1.45,.95)),A.get('thumb',1.))
     else:r.turn('upperarm01.R',rig.rot((0,1,0),-ARMR))
+    if 'body' in A:A['body'](r,t)
     r.solve();ex=H.add(OLD,A['face'](t));Pn=H.toz(H.shape(ex));Q=r.skin(Pn);hR,hT=r.G['head'];Hm=Matrix([[*map(float,hR[i]),float(hT[i])] for i in range(3)]+[[0,0,0,1]])
     v=back(Q);b=H.part('nell',v,['body'],2);ids=np.array(b['ids']);p=P0[ids];me=b.data;rest(b,p)
     g=lambda c,r_:np.exp(-((p-np.array(c))**2/np.array(r_)**2).sum(1));q=p.copy();q[:,0]=np.abs(q[:,0]);gs=lambda c,r_:np.exp(-((q-np.array(c))**2/np.array(r_)**2).sum(1));face=p[:,2]>ez-.13;fy=p[face][:,1].min()
