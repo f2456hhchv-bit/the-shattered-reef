@@ -4,7 +4,7 @@ OPT=dict(goose=(1.35,1.1,.45,.3),crab=(1.9,1.45,.22,.9),boss=(1.9,1.4,.24,.8),mo
 def creature(nm,f,path):
     o0,o1=CR.stage,CR.spin;CR.stage=lambda c,r,spp,ppu,pad:gstage(c,r,24,ppu,pad);had=set(bpy.data.materials)
     def sp(*a,**k):
-        if nm in('crab','goose','moth','leech','boss'):return o1(*a,**k)
+        if nm in('crab','goose','moth','leech','boss','knot'):return o1(*a,**k)
         v,s,r,c=OPT.get(nm,(1.9,1.35,.3,.6));paint_up(set(bpy.data.materials)-had,v,s,r,c);return o1(*a,**k)
     CR.spin=sp;CR.one(nm,f,path);CR.stage,CR.spin=o0,o1
 WOPT=dict(pine=(2.5,1.25,.35,.4),oak=(2.3,1.3,.3,.5),birch=(1.5,1.2,.3,.5),bush=(2.3,1.3,.28,.6),yew=(2.4,1.3,.3,.5),stone=None,copper=None,iron=None,willow=(1.9,1.25,.3,.5),thorn=(1.15,1.2,.4,.3),ironw=(1.9,1.25,.3,.5),silver=None,nacre=None)

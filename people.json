@@ -1,106 +1,18 @@
 [
  {
-  "n": "hero0",
-  "c": "glossstrips.py boy ../out/gboy2 h0 h12 h24 a0.0 a1.2 a2.4 a3.6 a4.8 a6.0 a7.2 a8.4"
+  "n": "knot0",
+  "c": "gcreat.py creatures ../out/gcb knot:0,4,8,12"
  },
  {
-  "n": "hero1",
-  "c": "glossstrips.py boy ../out/gboy2 h1 h13 h25 a0.1 a1.3 a2.5 a3.7 a4.9 a6.1 a7.3 a8.5"
+  "n": "knot1",
+  "c": "gcreat.py creatures ../out/gcb knot:1,5,9"
  },
  {
-  "n": "hero2",
-  "c": "glossstrips.py boy ../out/gboy2 h2 h14 h26 a0.2 a1.4 a2.6 a3.8 a5.0 a6.2 a7.4 a8.6"
+  "n": "knot2",
+  "c": "gcreat.py creatures ../out/gcb knot:2,6,10"
  },
  {
-  "n": "hero3",
-  "c": "glossstrips.py boy ../out/gboy2 h3 h15 h27 a0.3 a1.5 a2.7 a3.9 a5.1 a6.3 a7.5 a8.7"
- },
- {
-  "n": "hero4",
-  "c": "glossstrips.py boy ../out/gboy2 h4 h16 h28 a0.4 a1.6 a2.8 a4.0 a5.2 a6.4 a7.6 a8.8"
- },
- {
-  "n": "hero5",
-  "c": "glossstrips.py boy ../out/gboy2 h5 h17 h29 a0.5 a1.7 a2.9 a4.1 a5.3 a6.5 a7.7 a8.9"
- },
- {
-  "n": "hero6",
-  "c": "glossstrips.py boy ../out/gboy2 h6 h18 h30 a0.6 a1.8 a3.0 a4.2 a5.4 a6.6 a7.8"
- },
- {
-  "n": "hero7",
-  "c": "glossstrips.py boy ../out/gboy2 h7 h19 h31 a0.7 a1.9 a3.1 a4.3 a5.5 a6.7 a7.9"
- },
- {
-  "n": "hero8",
-  "c": "glossstrips.py boy ../out/gboy2 h8 h20 h32 a0.8 a2.0 a3.2 a4.4 a5.6 a6.8 a8.0"
- },
- {
-  "n": "hero9",
-  "c": "glossstrips.py boy ../out/gboy2 h9 h21 h33 a0.9 a2.1 a3.3 a4.5 a5.7 a6.9 a8.1"
- },
- {
-  "n": "hero10",
-  "c": "glossstrips.py boy ../out/gboy2 h10 h22 h34 a1.0 a2.2 a3.4 a4.6 a5.8 a7.0 a8.2"
- },
- {
-  "n": "hero11",
-  "c": "glossstrips.py boy ../out/gboy2 h11 h23 h35 a1.1 a2.3 a3.5 a4.7 a5.9 a7.1 a8.3"
- },
- {
-  "n": "s_tuppence",
-  "c": "gcast.py sprites ../out/gfk2 tuppence"
- },
- {
-  "n": "s_clinker",
-  "c": "gcast.py sprites ../out/gfk2 clinker"
- },
- {
-  "n": "s_dot",
-  "c": "gcast.py sprites ../out/gfk2 dot"
- },
- {
-  "n": "dr0",
-  "c": "gcast.py walker ../out/gfk2 drowned 0 3 6 9 12 15 18 21 24"
- },
- {
-  "n": "dr1",
-  "c": "gcast.py walker ../out/gfk2 drowned 1 4 7 10 13 16 19 22 25"
- },
- {
-  "n": "dr2",
-  "c": "gcast.py walker ../out/gfk2 drowned 2 5 8 11 14 17 20 23"
- },
- {
-  "n": "dr0",
-  "c": "gcast.py walker ../out/gfk2 guard 0 3 6 9 12 15 18 21 24"
- },
- {
-  "n": "dr1",
-  "c": "gcast.py walker ../out/gfk2 guard 1 4 7 10 13 16 19 22 25"
- },
- {
-  "n": "dr2",
-  "c": "gcast.py walker ../out/gfk2 guard 2 5 8 11 14 17 20 23"
- },
- {
-  "n": "f0",
-  "c": "gcast.py faces ../out/gfb2 captain crump herdwick bassett tuppence hattersley skerry wick loveday broad2"
- },
- {
-  "n": "f1",
-  "c": "gcast.py faces ../out/gfb2 nan pike dot hollis clinker guard suet cupping broad1"
- },
- {
-  "n": "boss0",
-  "c": "gcreat.py creatures ../out/gcb boss:0,2,4,6,8,10,12"
- },
- {
-  "n": "boss1",
-  "c": "gcreat.py creatures ../out/gcb boss:1,3,5,7,9,11"
- },
- {
-  "n": "props",
-  "c": "gcreat.py wild ../out/gwb stump chest chestx strong strongx tent crate barrel"
+  "n": "knot3",
+  "c": "gcreat.py creatures ../out/gcb knot:3,7,11"
  }
 ]

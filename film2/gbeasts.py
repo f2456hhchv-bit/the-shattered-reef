@@ -68,7 +68,26 @@ def boss(f):
     ph,at,w=ph_(f);k=.035*sin(ph)*w;piv.location=(0,.62,.34+.02*sin(ph*2)*w);piv.rotation_euler=(-.50+.10*at,k,k*.5);b0=set(bpy.data.objects);crab(f);R=link(bpy.data.objects.new('cb',None));bpy.context.view_layer.update()
     for o in [o for o in bpy.data.objects if o not in b0 and o is not R and o.parent is None]:o.parent=R
     R.scale=(2.15,)*3;R.location=(0,-.28-.10*at,.02)
-CR.JOB.update(boss=(boss,13,1.14,1.,(190,170,95,115)),crab=(crab,12,1.16,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
+def knot(f):
+    """leeches, dozens of them, tied into one. the big one does the thinking"""
+    hid=f==12;ph,at,w=ph_(f);B=mt((.28,.030,.13),(.56,.10,.24),5.,.10,coat=1.);B2=mt((.40,.05,.10),(.74,.16,.20),5.,.10,coat=1.);Y=mt((1.,.62,.16),rough=.15,coat=1.);T_=mt((1.,.97,.86),rough=.15,coat=1.);pk=mt((.95,.42,.48),(1.,.58,.60),5.,.15,coat=1.);dk=mt((.14,.01,.03),rough=.2)
+    r=np.random.default_rng(8)
+    for k in range(9 if not hid else 6):      # the tangle
+        t=lin(0,1,46);a0=r.uniform(0,6.28);tl=r.normal(0,.34,2);Rr=(.70-.058*k)*(1 if not hid else .80);z=.20+.085*k*(1 if not hid else .6);a=a0+t*2*pi*1.02;P=np.stack([Rr*np.cos(a)*(1+.10*np.sin(a*3+k)),Rr*np.sin(a)*(1+.10*np.cos(a*2+k)),z+tl[0]*Rr*.45*np.cos(a)+tl[1]*Rr*.45*np.sin(a)+.02*np.sin(ph+k)*w],1);P[:,2]=np.maximum(P[:,2],.15);m=B if k%2 else B2;q=.165-.004*k;limb('coil',P,q*(1+.050*np.sin(t*92)),m,20)
+        if k%3!=1:tube('ys',P[2:-2]+np.stack([.35*q*np.cos(a),.35*q*np.sin(a),0*a+q*.93],1)[2:-2],.020,Y)
+    orb((0,0,.48 if not hid else .30),.50,B,(1,1,.72))
+    if hid:[orb((s*.13,-.60,.40),.060,mt((1.,.85,.20),emit=1.2),(1,.6,1)) for s in(-1,1)];return
+    def one(b,tip,rr,S,m,mad):
+        b,tip=V(*b),V(*tip);mid=(b+tip)/2+V((tip[0]-b[0])*-.25,.10,.16*S);P=smooth([b,mid,tip],22);t=lin(0,1,22);limb('nk',P,rr*(1.12-.22*t)*(1+.05*np.sin(t*40)),m,20);H=P[-1]+V(0,-.03*S,.02);d=V(H[0]*.7,-1,0);d/=np.linalg.norm(d);e=V(-d[1],d[0],0);orb(tuple(H),rr*1.22,m,(1,1,.95),28)
+        for s in(-1,1):eye1(H+e*s*rr*.62+d*rr*.66+V(0,0,rr*.78),rr*.50,(.98,.78,.08),lid=(s,m))
+        o=.62+.55*at*mad;q=H+d*rr*1.06+V(0,0,-rr*.28);orb(tuple(q),rr*.58*(o+.3),pk,(1,.62,1));orb(tuple(q+d*rr*.20),rr*.42*(o+.3),dk,(1,.55,1));u=V(0,0,1)
+        for i in range(8):a=i/8*2*pi+.2;g=q+d*rr*.34+(e*cos(a)+u*sin(a))*rr*.42*(o+.3);limb('th',np.array([g,g-(e*cos(a)+u*sin(a))*rr*.24*(o+.3)+d*rr*.18]),[rr*.095,rr*.012],T_,8)
+    sw=lambda i:.07*sin(ph+i*1.4)*w
+    one((0,.05,.70),(sw(0),-.44-.46*at,1.92-.55*at),.265,1.,B,1.)
+    for i,(x,y,z,h) in enumerate(((-.72,-.10,.62,1.36),(.74,-.06,.62,1.50),(-.92,.12,.42,.78),(.94,.14,.42,.86))):one((x*.6,y+.15,z),(x*1.22+sw(i+1),y-.24-.30*at,h-.10*at+sw(i+3)*.6),.170,.9,B2 if i%2 else B,.7)
+    bn=mt((.95,.90,.78),rough=.3,coat=.6);limb('bone',np.array([(.20,-.70,.30),(.48,-.62,.44)]),[.035,.035],bn,10);[orb(p,.050,bn) for p in((.19,-.74,.31),(.18,-.67,.27),(.50,-.60,.47),(.51,-.65,.42))]
+    for a in(0,):tube('ring',np.array([(-.40+.12*cos(t),-.70+.05*sin(t),.36+.12*sin(t)) for t in lin(0,2*pi,24)[:-1]]),.026,mt((.90,.50,.04),(1.,.74,.12),4.,.15,coat=1.),True)
+CR.JOB.update(knot=(knot,13,1.24,1.,(190,170,95,118)),boss=(boss,13,1.14,1.,(190,170,95,115)),crab=(crab,12,1.16,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
 if __name__=='__main__':      # python3 gbeasts.py OUT.png name:f ...
     from sprites import spin;N=sys.argv[2:];s=gstage(len(N),1,24,200,420)
     for i,n in enumerate(N):
