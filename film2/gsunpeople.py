@@ -222,7 +222,7 @@ def likeness(look):
         e0=GL.eyes;had=set(bpy.data.materials)
         def blank(x,y,z,s=1.,*a,**k):
             w=WET((.99,1.,1.));d=WET((.035,.06,.16));w['keep']=d['keep']=1;[(orb((g*x,y-.004,z),.074*s,w,(.90,.52,1.10)),tube('ri',np.array([(g*x+.058*s*cos(t),y-.024*s,z+.071*s*sin(t)) for t in lin(0,2*pi,30)[:-1]]),.010*s,d,True),orb((g*x-g*.004,y-.038*s,z),.011*s,d,(1,.5,1),10),rl('tr',np.array([(g*x+g*.012,y-.040*s,z-.060*s),(g*x+g*.014,y-.045*s,z-.13*s)]),[.007*s,.011*s],d,8)) for g in(-1,1)]
-        GL.eyes=blank;GC.eyes=blank;h0();GL.eyes=e0;GC.eyes=e0;wash(had);drips((.66,.46,.38),[((.262,-.06,.08),.13),((-.262,.0,.06),.14)],.019)
+        GL.eyes=blank;GC.eyes=blank;h0();look=='axolotl' and blank(.150,-.226,.030,1.0);GL.eyes=e0;GC.eyes=e0;wash(had);drips((.66,.46,.38),[((.262,-.06,.08),.13),((-.262,.0,.06),.14)],.019)
     o.update(head=head,vest=mk(o['vest']),trou=mk(o['trou']),sash=mk(o['sash']),skin=mk(o['skin']),boot=mk((.30,.16,.09)),shirt=(.96,.98,1.),cuff=(.80,.86,.94),extra=puddle([(.90,.95,1.),mk(o['vest']),mk(o['trou']),mk(o['sash'])]));return o
 CHK=lambda c,n=14:(lambda q,col:np.where((((np.sin(q['w'][:,0]*n*2*pi/.45)>0)^(np.sin(q['z']*n*2*pi/.45)>0))&(q['z']<.56)&(np.abs(q['w'][:,0])<.24))[:,None]&(col[:,0:1]>.5),np.array(c),col))
 LOOKS.update(fairweather=dict(vest=(.20,.52,.90),trou=(.20,.52,.90),sash=(.99,.97,.92),skin=(.97,.965,.95),head=fairweather,skirt=((.20,.52,.90),.150,.285,.255),dye=stripes((.93,.96,1.),14,.15,.545,(.215,(.99,.98,.95))),shirt=(.97,.97,.96),cuff=(.20,.52,.90),boot=(.55,.10,.06),extra=fair_x,tails=0),

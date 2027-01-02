@@ -1,62 +1,62 @@
 [
  {
-  "n": "sunb-welcome",
-  "c": "gsunhomes.py one ../out/sun_homes welcome"
+  "n": "sunp-0",
+  "c": "gsunprops.py one ../out/sun_things deckchair planter hammocks bathingcart seaholly0 chalk2"
  },
  {
-  "n": "sunb-sallows",
-  "c": "gsunhomes.py one ../out/sun_homes sallows"
+  "n": "sunp-1",
+  "c": "gsunprops.py one ../out/sun_things deckchair2 kegs oldboat icecart seaholly1"
  },
  {
-  "n": "sunb-bandstand",
-  "c": "gsunhomes.py one ../out/sun_homes bandstand"
+  "n": "sunp-2",
+  "c": "gsunprops.py one ../out/sun_things deckchair3 keg plough gorse0 tamarisk0"
  },
  {
-  "n": "sunb-pinkhouse",
-  "c": "gsunhomes.py one ../out/sun_homes pinkhouse"
+  "n": "sunp-3",
+  "c": "gsunprops.py one ../out/sun_things parasol paintpot saltheap gorse1 tamarisk1"
  },
  {
-  "n": "sunb-minthouse",
-  "c": "gsunhomes.py one ../out/sun_homes minthouse"
+  "n": "sunp-4",
+  "c": "gsunprops.py one ../out/sun_things bench strongbox saltpan wheat0 samphire0"
  },
  {
-  "n": "sunb-pargeters",
-  "c": "gsunhomes.py one ../out/sun_homes pargeters"
+  "n": "sunp-5",
+  "c": "gsunprops.py one ../out/sun_things lamppost grave0 register wheat1 samphire1"
  },
  {
-  "n": "sunb-church",
-  "c": "gsunhomes.py one ../out/sun_homes church"
+  "n": "sunp-6",
+  "c": "gsunprops.py one ../out/sun_things townsign grave1 namewall thrift0 chalk0"
  },
  {
-  "n": "sunb-farmhouse",
-  "c": "gsunhomes.py one ../out/sun_homes farmhouse"
+  "n": "sunp-7",
+  "c": "gsunprops.py one ../out/sun_things rail grave2 namewall2 thrift1 chalk1"
  },
  {
-  "n": "sunb-barn",
-  "c": "gsunhomes.py one ../out/sun_homes barn"
+  "n": "sunc-t0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:0,1,2,3,4"
  },
  {
-  "n": "sunb-pumphouse",
-  "c": "gsunhomes.py one ../out/sun_homes pumphouse"
+  "n": "sunc-t1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:5,6,7,8,9"
  },
  {
-  "n": "sunb-limeworks",
-  "c": "gsunhomes.py one ../out/sun_homes limeworks"
+  "n": "sunc-t2",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:10,11,12,13"
  },
  {
-  "n": "sunb-seaview",
-  "c": "gsunhomes.py one ../out/sun_homes seaview"
+  "n": "sunc-k0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:0,1,2,3"
  },
  {
-  "n": "sunb-hall",
-  "c": "gsunhomes.py one ../out/sun_homes hall"
+  "n": "sunc-k1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:4,5,6,7"
  },
  {
-  "n": "sunb-backhouse",
-  "c": "gsunhomes.py one ../out/sun_homes backhouse"
+  "n": "sunc-k2",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:8,9,10,11"
  },
  {
-  "n": "sunb-huts",
-  "c": "gsunhomes.py one ../out/sun_homes huts"
+  "n": "sun-axo",
+  "c": "gsunpeople.py all ../out/sun_people like_axolotl 18"
  }
 ]

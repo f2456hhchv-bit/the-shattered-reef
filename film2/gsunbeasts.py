@@ -7,6 +7,7 @@ def weye(p,r,lidc,look=0.,shut=0.,irs=(.98,.70,.10)):
     p=V(*p);orb(tuple(p),r,mt((.97,.95,.88),rough=.1,coat=1.),(1,.9,1),28);orb(tuple(p+V(look*r*.4,-.40*r,0)),.76*r,mt(tuple(c*.55 for c in irs),irs,4.,.08,coat=1.),(1,.72,.96),28)
     x=lin(-1,1,25);tube('w',np.array([p+V(look*r*.4+.50*r*u,-.985*r+.16*r*u*u,r*(.20*cos(u*2*pi)*-1+.02)) for u in x]),.105*r,DK());orb(tuple(p+V(look*r*.4+.30*r,-.97*r,.38*r)),.13*r,HI(),seg=10)
     if lidc is not None:
+        hm=mt(tuple(c*.8 for c in lidc),lidc,5.,.14,coat=1.);grid('hd',np.array([[p+V(1.08*r*cos(a)*cos(t),.10*r+1.02*r*sin(t),1.08*r*sin(a)*cos(t)) for a in lin(0,2*pi,25)[:-1]] for t in lin(-.05,pi/2-.01,8)]),hm,True,1,.08*r)
         m=mt(tuple(c*.8 for c in lidc),lidc,5.,.14,coat=1.);e0=.45-.9*shut
         for up in(1,-1):
             if up<0 and shut<.3:continue
@@ -57,7 +58,7 @@ def aschair():
 # ------------------------------------------------------------------ kiln crabs
 def kilncrab(f):
     """a crab that grew up in a lime kiln and took a piece of it along. white brick, black claws, and a fire in"""
-    ph,at,w=ph_(f);z=.27+.018*sin(ph*2)*w+.06*at;k=mt((.045,.035,.045),(.17,.13,.15),6.,.18,coat=1.);hot=mt((1.,.30,.02),(1.,.62,.08),5.,.3,emit=2.2);em=mt((1.,.55,.10),(1.,.80,.30),3.,.3,emit=3.4);br=mt((.80,.72,.62),(.99,.95,.88),3.,.35,coat=.5);rg=np.random.default_rng(2);so=mt((.34,.27,.26),(.60,.52,.50),5.,.4,coat=.4)
+    ph,at,w=ph_(f);z=.27+.018*sin(ph*2)*w+.06*at;k=mt((.045,.035,.045),(.17,.13,.15),6.,.18,coat=1.);hot=mt((1.,.30,.02),(1.,.62,.08),5.,.3,emit=2.2);em=mt((1.,.34,.03),(1.,.60,.10),5.,.3,emit=1.9);br=mt((.80,.72,.62),(.99,.95,.88),3.,.35,coat=.5);rg=np.random.default_rng(2);so=mt((.34,.27,.26),(.60,.52,.50),5.,.4,coat=.4)
     R=lambda h:.355*(1-(h/.52)**2.4)**.5 if h<.5 else .1;orb((0,0,z-.02),.33,k,(1.06,.92,.50),30);orb((0,.01,z+.10),.330,hot,(.97,.90,1.12),30)
     L=K.Lot(3);L2=K.Lot(4);rows=6
     for i in range(rows):
@@ -75,7 +76,7 @@ def kilncrab(f):
         for i in range(3):
             q=ph+i*2.1+(0 if s>0 else pi);lf=max(0,sin(q))*.09*w;sw=cos(q)*.075*w;b=V(s*.26,-.05+.11*i,z-.05);kn=b+V(s*.20,-.02+.07*i+sw*.6,.09+lf);e=V(s*(.50-.02*i),-.12+.19*i+sw,.018+lf);rl('lg',smooth([b,kn,e],14),[.054]*5+list(lin(.054,.020,9)),k,12);orb(tuple(kn),.058,hot,(.55,1,.55),14)
         b=V(s*.26,-.15,z+.0);el=V(s*(.45-.06*at),-.27-.06*at,z+.05+.13*at);wr=V(s*(.35-.03*at),-.37-.16*at,z+.0+.16*at);rl('am',smooth([b,el,wr],12),[.056]*12,k,14);orb(tuple(el),.060,hot,(1,.5,1),14);pincer(wr,(-s*.25,-1,.10),.44 if s<0 else .36,.20+.75*at+.10*sin(ph)*w,k,hot)
-        o=V(s*.185,-.225,z+.28);rl('sk',np.array([o,o+V(s*.02,-.035,.07),o+V(s*.03,-.045,.12)]),[.036,.032,.032],k,12);eye1(o+V(s*.035,-.060,.175),(.098),(1.,.50,.04))
+        o=V(s*.185,-.225,z+.28);rl('sk',np.array([o,o+V(s*.02,-.035,.07),o+V(s*.03,-.045,.12)]),[.036,.032,.032],k,12);eye1(o+V(s*.035,-.060,.175),(.098),(1.,.36,.02));e_=o+V(s*.035,-.060,.175);grid('hd',np.array([[e_+V(.112*cos(a)*cos(t),.020-.0+.108*sin(t),.112*sin(a)*cos(t)) for a in lin(0,2*pi,25)[:-1]] for t in lin(-.05,pi/2-.01,8)]),k,True,1,.012);grid('ld',np.array([[e_+V(.108*cos(a)*cos(t),.104*sin(a)*cos(t),.110*sin(t)) for a in lin(-pi-.4,.4,24)] for t in lin(.62,pi/2,7)]),k,False,0,.012)
     K.bulb((0,-.55,z+.12),6+10*at,(1,.45,.12),.1)
 # ------------------------------------------------------------------ standing men: neighbours who only move when you look away
 def still(k,tw=0.,head=(0.,0.,0.),R=None,L=None,lean=0.):p=MV.stand(0);p.twist=tw;p.head=head;p.lean=lean;p.R=R or p.R;p.L=L or p.L;return p
