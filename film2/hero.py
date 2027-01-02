@@ -1,8 +1,8 @@
 # the player, whole, for the game: real body, real cloth, walking. hero(t) poses and dresses; phase runs 0 to 1 over two steps
 import sys;from world2d import *;import crew as W
 CUTS=dict(NELL=None)
-W.CREW['hero']=dict(face=H.NELL|{'head/head-age-incr':.0,'head/head-scale-horiz-incr':.55,'head/head-scale-vert-incr':.45,'head/head-scale-depth-incr':.5},hat=W.bare,haircol=((.19,.034,.009),.0),hair=False,cut=dict(open=.9),cloth=dict(coat=((.060,.012,.007),(.175,.042,.020)),scarf=((.30,.13,.018),(.60,.31,.055)),shirt=((.30,.25,.17),(.58,.50,.37))),
-  extra=W.growth(42000,W.scalp,lambda R,n:n*1.05+np.stack([np.sign(R[:,0])*.35,.30+0*n[:,1],-.95+0*n[:,2]],1),lambda x,y,z:.085+.085*np.clip((.06-z)/.10,0,1),63,420,r=.00016,name='herohair',col=(.19,.034,.009),grey=.0,curl=1.9))
+W.CREW['hero']=dict(face=H.NELL|{'head/head-age-incr':.0,'head/head-scale-horiz-incr':.55,'head/head-scale-vert-incr':.45,'head/head-scale-depth-incr':.5},hat=W.bare,haircol=((.115,.026,.009),.0),hair=False,cut=dict(open=.9),cloth=dict(coat=((.046,.013,.008),(.140,.042,.022)),scarf=((.30,.13,.018),(.60,.31,.055)),shirt=((.30,.25,.17),(.58,.50,.37))),
+  extra=W.growth(42000,W.scalp,lambda R,n:n*1.05+np.stack([np.sign(R[:,0])*.35,.30+0*n[:,1],-.95+0*n[:,2]],1),lambda x,y,z:.085+.085*np.clip((.06-z)/.10,0,1),63,420,r=.00016,name='herohair',col=(.115,.026,.009),grey=.0,curl=1.9))
 def walk(ph,amp=1.):
     """leg and arm angles for a phase of the stride"""
     def f(r,t):
@@ -15,7 +15,7 @@ def walk(ph,amp=1.):
         r.turn('spine05',rig.rot((0,0,1),.10*math.sin(ph*6.283)*amp));r.turn('spine02',rig.rot((0,0,1),-.16*math.sin(ph*6.283)*amp))
     return f
 def hero(ph,amp=1.,who='hero',t=0.,pose=None):
-    W.become(who);LK=dict(shirt=((.30,.25,.17),(.58,.50,.37)),leg=((.022,.032,.060),(.075,.105,.170)),boot=None,skirt=.335,gap=.24,flare=1.,dress=False,belt=True,bare=False)|W.CREW[who].get('look',{});A=dict(head=lambda tt:(0.,.06,0.),lean=lambda tt:.05*amp,grip=lambda tt:(None,None,None),gaze=lambda tt:(0,0),wind=lambda tt:.3*amp+.15*math.sin(ph*12.57),face=lambda tt:{},body=walk(ph,amp) if pose is None else pose)
+    W.become(who);LK=dict(shirt=((.30,.25,.17),(.58,.50,.37)),leg=((.018,.025,.042),(.058,.076,.112)),boot=None,skirt=.335,gap=.24,flare=1.,dress=False,belt=True,bare=False)|W.CREW[who].get('look',{});A=dict(head=lambda tt:(0.,.06,0.),lean=lambda tt:.05*amp,grip=lambda tt:(None,None,None),gaze=lambda tt:(0,0),wind=lambda tt:.3*amp+.15*math.sin(ph*12.57),face=lambda tt:{},body=walk(ph,amp) if pose is None else pose)
     if pose is not None:A|=dict(head=lambda tt:pose.head,lean=lambda tt:pose.lean,wind=lambda tt:pose.wind,still=True)
     before=set(bpy.data.objects);r,Q,Hm=C.captain(t,A);W.strip('strap','bk','bk2','cbraid','cb','glove','cuff');[bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('shirt')];lin=C.clothm('shirt',*LK['shirt'],1900,.1,.2);J=rig.ORDER;wt=lambda *n:sum(rig.WT[:,J.index(b)] for b in J if b.startswith(n));leg=wt('upperleg','lowerleg','foot','toe','pelvis');low=wt('lowerleg02','foot','toe');lo1=wt('lowerleg01');P0=C.P0;v=C.back(Q)
     hnd=wt('wrist','finger','metacarpal')
@@ -41,7 +41,7 @@ def hero(ph,amp=1.,who='hero',t=0.,pose=None):
     th=np.linspace(LK['gap'],6.283-LK['gap'],110);rows=[];wool=C.clothm('coat',*W.CREW[who]['cloth']['coat']);R_,T_=r.G['spine05'];S_=math.sin(ph*6.283)*amp if pose is None else pose.skirt
     for k in np.linspace(0,1,16):
         z=.10-LK['skirt']*k;fl=LK['flare'];rx=.170+.052*fl*k**.8;ry=.130+.066*fl*k**.8;f=1+.045*k*np.sin(th*9+1)+.03*k*np.sin(th*17);side=np.sin(th);front=np.cos(th);push=.13*S_*side*front*k**1.5*np.abs(side)**.3+.030*amp*k**2*(front<0)*(1+math.sin(ph*12.57));rows.append(np.stack([side*rx*f,-.012-front*ry*f+np.where(front>0,-np.maximum(0,S_*side)*.20*k**1.1,np.maximum(0,-S_*side)*.17*k**1.1)*1.,z+.018*k*np.cos(th*2+ph*6.283)*amp+0*th],1))
-    X=np.array(rows);o=grid('skirt',(X.reshape(-1,3)@R_.T+T_).reshape(X.shape),wool,False,1,.008);C.rest(o,X.reshape(-1,3));sw=o.modifiers.new('sw','SHRINKWRAP');sw.target=tro;sw.wrap_method='NEAREST_SURFACEPOINT';sw.wrap_mode='OUTSIDE';sw.offset=.016;o.modifiers.move(len(o.modifiers)-1,0);bl=metal('bkl',(.70,.48,.18),.35);b_=[];tb=C.leather()
+    q_=rows[0];rows=[np.stack([q_[:,0]*f_,(q_[:,1]+.012)*f_-.012,q_[:,2]+dz_],1) for f_,dz_ in((.50,.030),(.72,.024),(.90,.012))]+rows;X=np.array(rows);o=grid('skirt',(X.reshape(-1,3)@R_.T+T_).reshape(X.shape),wool,False,1,.008);C.rest(o,X.reshape(-1,3));sw=o.modifiers.new('sw','SHRINKWRAP');sw.target=tro;sw.wrap_method='NEAREST_SURFACEPOINT';sw.wrap_mode='OUTSIDE';sw.offset=.016;o.modifiers.move(len(o.modifiers)-1,0);bl=metal('bkl',(.70,.48,.18),.35);b_=[];tb=C.leather()
     be=np.array([[(math.sin(a)*.158,-.012-math.cos(a)*.122,.085+dz) for a in np.linspace(0,6.283,80,endpoint=False)] for dz in(-.024,.024)]);tube('belt',(be.mean(0)@R_.T+T_),.019,tb,True);q=Vector((np.array([0,-.152,.085])@R_.T+T_).tolist());box('bkl',q,(.026,.010,.022),bl,0,.006)
     for m_ in bpy.data.materials:
         if m_.name.startswith('herohair'):
@@ -51,7 +51,7 @@ def hero(ph,amp=1.,who='hero',t=0.,pose=None):
     if pose is not None:pose.kit(r)
     new=[o for o in bpy.data.objects if o not in before and o.parent is None];root=link(bpy.data.objects.new('hero',None));bpy.context.view_layer.update()
     for o in new:o.parent=root
-    low_z=min((Q[C.BODY][:,2]).min(),0);return root,-low_z+.012
+    low_z=min((Q[C.BODY][:,2]).min(),0);return root,-low_z+.012+getattr(pose,'lift',0.)
 def place(root,lift,x,y,facing,sc=1.19):
     root.scale=(sc,)*3;root.location=(x,y,lift*sc);root.rotation_euler=(0,0,facing)
 if __name__=='__main__':

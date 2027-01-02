@@ -22,7 +22,7 @@ def mt(a,b=None,sc=5.,rough=.6,met=0.,bump=.012,coat=0.,st=None,rot=0.,lo=.34,hi
     if coat:k|=dict(Coat_Weight=coat,Coat_Roughness=.08)
     if sheen:k|=dict(Sheen_Weight=sheen)
     if sub:k|=dict(Subsurface_Weight=sub,Subsurface_Scale=.08)
-    if emit:k|=dict(Emission_Color=c,Emission_Strength=emit)
+    if emit:k|=dict(Emission_Color=c,Emission_Strength=emit*(.42 if max(a)-min(a)>.25 else .6))
     m.set(**k);return m.m
 def metal_(c,r=.24,dirt=.35,sc=5.):
     m=NT('met');P=m.obj();n=m.noise(sc,9,.7,P);t=m.ramp(n,.50,.74);f=m.noise(sc*9,5,.7,P);m.set(Base_Color=m.mix(m.math('MULTIPLY',t,dirt),c,tuple(x*.22 for x in c)),Metallic=1.,Roughness=m.math('ADD',r,m.math('MULTIPLY',t,.28)),Normal=m.bump(m.math('ADD',n,m.math('MULTIPLY',f,.3)),.008,.7));return m.m

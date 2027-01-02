@@ -1,3 +1,4 @@
+import os;os.environ['REEF_SOFT']='1'
 # the townsfolk of Little End. python3 folk.py look NAME... | sprites OUT NAME... | faces OUT NAME...
 import sys,os;from sprites import *;import hero as HR,moves as MV,crew as W,beast as B,kit3d as K,captain as C;from crew import growth,both_,jaw,lipz,scalp,down,tash,b,M
 fw=lambda sex,*a:{f'{M}{k}':v for k,v in a}
@@ -36,7 +37,7 @@ W.CREW|=dict(
  hollis=dict(face=H.add(old('male','caucasian',1.,-.0),{'head/head-age-incr':.2,'chin/chin-prominent-incr':.3,'head/head-scale-horiz-incr':.45,'head/head-scale-vert-incr':.4},b('cheek/#-cheek-bones-incr',.4),b('cheek/#-cheek-volume-decr',.5)),hat=bobble,tone=(1.04,.87,.80),haircol=((.55,.52,.48),.95),browcol=(.42,.40,.37),hair=False,cloth=dict(coat=((.055,.080,.105),(.165,.225,.280)),scarf=((.34,.30,.22),(.62,.56,.43))),extra=both_(growth(9000,scalp,down,lambda x,y,z:.045+0*x,83,200,r=.00012,name='hfringe',col=(.55,.52,.48),grey=.9,curl=.3),growth(7000,jaw,down,lambda x,y,z:.010+0*x,84,0,r=.00010,name='hstub',col=(.55,.52,.48),grey=.9,curl=.5)),look=dict(skirt=.33,leg=((.045,.055,.070),(.13,.155,.185))),sc=1.16,hold='lantern'),
  tuppence=dict(face=H.add(old('female','caucasian',.3,0.),{}),beast='tuppence',hz=1.18,hat=W.bare,tone=(.30,.13,.30),hair=False,cloth=dict(coat=((.055,.075,.105),(.155,.205,.275)),scarf=((.055,.075,.105),(.155,.205,.275))),cut=dict(open=-1.),look=dict(skirt=.84,gap=.015,flare=1.5,dress=True),sc=1.00),
  clinker=dict(face=H.add(old('male','caucasian',.3,.2),{}),beast='clinker',hz=1.20,hat=W.bare,tone=(1.10,.40,.14),hair=False,cloth=dict(coat=((.28,.15,.040),(.55,.34,.105)),scarf=((.28,.15,.040),(.55,.34,.105))),look=dict(skirt=.16,leg=((.045,.032,.024),(.13,.095,.070)),boot=((.025,.018,.013),(.090,.062,.042)),apron=((.38,.34,.26),(.66,.60,.47))),sc=1.12,hold='hammer',tail=((.56,.165,.030),)),
- hattersley=dict(face=H.add({M+'caucasian-female-old':.7,M+'caucasian-female-young':.3,M+'universal-female-old-minmuscle-minweight':.4,M+'universal-female-old-minmuscle-averageweight':.6},LADY,{'head/head-oval':.3,'head/head-scale-horiz-incr':.45,'head/head-scale-vert-incr':.4},b('cheek/#-cheek-bones-incr',.6)),hat=bighat,tone=(.84,.64,.52),haircol=((.60,.57,.53),.92),browcol=(.45,.42,.39),hair=False,cloth=dict(coat=((.022,.040,.105),(.075,.125,.270)),scarf=((.30,.16,.02),(.62,.37,.06))),extra=both_(swept((.60,.57,.53),24000,72),bun((.60,.57,.53),-.045,.085,.044)),look=dict(skirt=.34,leg=((.045,.032,.022),(.14,.10,.07))),sc=1.27,hold='lantern'),
+ hattersley=dict(face=H.add({M+'caucasian-female-old':.7,M+'caucasian-female-young':.3,M+'universal-female-old-minmuscle-minweight':.4,M+'universal-female-old-minmuscle-averageweight':.6},LADY,{'head/head-oval':.3,'head/head-scale-horiz-incr':.45,'head/head-scale-vert-incr':.4},b('cheek/#-cheek-bones-incr',.6)),hat=bighat,tone=(.84,.64,.52),haircol=((.60,.57,.53),.92),browcol=(.45,.42,.39),hair=False,cloth=dict(coat=((.022,.040,.105),(.075,.125,.270)),scarf=((.30,.16,.02),(.62,.37,.06))),extra=growth(34000,lambda x,y,z:((z>np.interp(y,[-.145,-.105,-.075,-.045,-.01,.04],[.060,.050,.010,-.020,-.035,-.060]))&~((np.abs(x)>.085)&(z<.0)&(y<-.005)))*1.,lambda R,n:n*.7+np.stack([np.sign(R[:,0])*.30,.25+0*n[:,1],-1.+0*n[:,2]],1),lambda x,y,z:.12+.05*np.clip((.06-z)/.10,0,1),72,300,r=.00016,name='hatbob',col=(.60,.57,.53),grey=.85,curl=.5),look=dict(skirt=.34,leg=((.045,.032,.022),(.14,.10,.07))),sc=1.27,hold='lantern'),
 )
 def greyknit(ez):
     root=link(bpy.data.objects.new('hatroot',None));b0=set(bpy.data.objects);B.beanie((.030,.034,.034),(.100,.110,.108),.022,.096,False,.004,1.17)
@@ -49,8 +50,8 @@ def weed(t,r):   # what the sea has hung on him
     X=np.array(C_);m=NT('weedm');hi=m.n('HairInfo');m.set(Base_Color=m.mix(hi.outputs['Random'],(.020,.032,.010),(.085,.105,.030)),Roughness=.22);strands('weed',(X.reshape(-1,3)@R_.T+T_).reshape(X.shape),.0095,.0045,m.m)
 W.CREW['drowned']=dict(face=H.add({M+'caucasian-male-old':.9,M+'caucasian-male-young':.1,M+'universal-male-old-averagemuscle-minweight':1.},{'head/head-scale-horiz-incr':.4,'head/head-scale-vert-incr':.4},b('cheek/#-cheek-bones-incr',1.),b('cheek/#-cheek-volume-decr',1.),b('eyes/#-eye-bag-incr',.8)),hat=greyknit,tone=(.30,.47,.27),haircol=((.030,.040,.022),.25),browcol=(.02,.03,.015),hair=True,cloth=dict(coat=((.030,.045,.052),(.105,.140,.150)),scarf=((.060,.070,.045),(.17,.18,.12))),look=dict(skirt=.27,shirt=((.10,.11,.075),(.27,.28,.20)),leg=((.030,.024,.017),(.090,.070,.048)),boot=((.018,.015,.011),(.060,.048,.034))),sc=1.25,mood={'mouth-open':.45,'mouth-depression':.4},extra2=weed)
 def dpose(f):
-    if f<8:
-        ph=f/8;p=MV.walk(ph);S=math.sin(ph*6.283);p.lean=.16;p.head=(.10*S,.16,.10*S);p.R=('grip',V3(-.285,-.12-.05*S,.02),(-.10,-.62,-.78));p.tool='cutlass';p.L=('free',V3(.17,-.34-.04*S,.34+.03*S),(-.2,-1.,.15),(0,-.2,-1.),(.35,.55,.5));return p
+    if f<8 or f>17:
+        ph=f/8 if f<8 else (f-17.5)/8;p=MV.walk(ph);S=math.sin(ph*6.283);p.lean=.16;p.head=(.10*S,.16,.10*S);p.R=('grip',V3(-.285,-.12-.05*S,.02),(-.10,-.62,-.78));p.tool='cutlass';p.L=('free',V3(.17,-.34-.04*S,.34+.03*S),(-.2,-1.,.15),(0,-.2,-1.),(.35,.55,.5));return p
     if f<10:p=standing('drowned',(f-8)*4);p.lean=.14;p.head=(.06*(f-8.5),.18,.10);p.R=('grip',V3(-.285,-.12,.03),(-.10,-.60,-.80));p.tool='cutlass';return p
     return MV.slash(min(9,int((f-10)*1.29)))
 def hammer(T):MV.rod_(T,(0,0,-.16),(0,0,.24),.017,MV.ash());b=K.Lot(1);M_=np.stack([T([(1,0,0)])[0]-T([(0,0,0)])[0],T([(0,1,0)])[0]-T([(0,0,0)])[0],T([(0,0,1)])[0]-T([(0,0,0)])[0]],1);b.box(T([(0,0,.25)])[0],(.036,.085,.036),M_);b.done('hh',MV.iron_(),.008)
@@ -61,15 +62,30 @@ def lantern(T):
 V3=MV.V3;MV.TOOLS|=dict(hammer=hammer,lantern=lantern,cutlass=MV.sword)
 def standing(who,k):
     """quiet breathing, eight pictures to a breath"""
-    w=W.CREW[who];br=math.sin(k*math.pi/4);h=w.get('hold');a=lambda g:('free',V3(g*(.270+.004*br+(.03 if w.get('wide') else 0)),-.05,.035+.008*br),(g*.05,-.25,-1.),(-g,-.12,0.))
+    w=W.CREW[who];br=math.sin(k*math.pi/4);h=w.get('hold');a=lambda g:('free',V3(g*(.236+.004*br+(.05 if w.get('wide') else 0)),-.05,.030+.008*br),(-g*.06,-.30,-1.),(-g,-.12,0.),(.55,.70,.5),(g*(.45 if not w.get('wide') else .58),.55,.15))
     R=a(-1)
     if h=='hammer':R=('grip',V3(-.285,-.13,.02+.008*br),(.10,-.45,-.92))
     if h=='cutlass':R=('grip',V3(-.285,-.12,.03+.008*br),(-.10,-.55,-.84))
     if h=='lantern':R=('grip',V3(-.27,-.23,.16+.010*br),(.1,-1.,.05))
-    sw=.05*math.sin(k*math.pi/4);p=MV.Pose(*(((-.02,.03,.02),(.02,.03,.02)) if w.get('look',{}).get('dress') else ((-.07,.07,.08),(.05,.05,.08))),.02+.012*br,0.,R,a(1),(sw,.06,0.),0.,wind=.08+.05*br,tool=h);p.blink=k==6;return p
+    sw=.05*math.sin(k*math.pi/4);p=MV.Pose(*(((-.02,.03,.02),(.02,.03,.02)) if w.get('look',{}).get('dress') else ((-.06,.06,.015),(.04,.04,.015))),.02+.012*br,0.,R,a(1),(sw,.06,0.),0.,wind=.08+.05*br,tool=h);p.blink=k==6;return p
+def friendly(w):
+    """bigger heads, open eyes and a kinder mouth, so a face reads at the size of a thumbnail. And a hat that sits down on the head"""
+    if w.get('kind'):return
+    w['kind']=1
+    if w.get('beast'):return
+    w['face']=H.add(w['face'],{'head/head-scale-horiz-incr':.40,'head/head-scale-vert-incr':.34,'head/head-scale-depth-incr':.45,'eyes/l-eye-scale-incr':.75,'eyes/r-eye-scale-incr':.75,'eyes/l-eye-height2-incr':.45,'eyes/r-eye-height2-incr':.45,'measure/measure-shoulder-dist-decr':.45});m=dict(w.get('mood',{}))
+    if not any('depression' in k or 'open' in k for k in m):m['mouth-corner-puller']=max(.55,m.get('mouth-corner-puller',0));m.pop('mouth-compression',None)
+    w['mood']=m;h=w['hat']
+    if h is not W.bare:
+        dz,sc=w.get('seat',(-.022,1.10))
+        def sat(ez):
+            r=h(ez)
+            for o in r.children:o.location=Vector((o.location.x*sc,o.location.y*sc+.004,o.location.z*sc+dz));o.scale=tuple(x*sc for x in o.scale)
+            return r
+        w['hat']=sat
 def dress_up(who,pose,blink=False):
-    w=W.CREW[who];U=H.U;w['face0']=w.get('face0',w['face']);r0=C.captain;keep={}
-    def cap_(t,A):A['face']=lambda tt:H.add({U+'eye-left-closure':1.,U+'eye-right-closure':1.} if blink else {U+'eye-left-closure':.06,U+'eye-right-closure':.06},{U+k:v for k,v in w.get('mood',{}).items()});q=r0(t,A);keep['q']=q;return q
+    w=W.CREW[who];friendly(w);U=H.U;w['face0']=w.get('face0',w['face']);r0=C.captain;keep={}
+    def cap_(t,A):A['face']=lambda tt:H.add({U+'eye-left-closure':1.,U+'eye-right-closure':1.} if blink else {U+'eye-left-closure':-.10,U+'eye-right-closure':-.10},{U+k:v for k,v in w.get('mood',{}).items()});q=r0(t,A);keep['q']=q;return q
     HR.C.captain=cap_;before=set(bpy.data.objects);root,lift=HR.hero(0,1,who,pose=pose);HR.C.captain=r0;r,Q,Hm=keep['q'];lk=w.get('look',{});new=lambda:[o for o in bpy.data.objects if o not in before]
     def child(bf,m=None):
         for o in [o for o in bpy.data.objects if o not in bf and o.parent is None and o is not root]:
@@ -107,7 +123,7 @@ def face(who,blink,path,px=300):
     w=W.CREW[who] if who!='captain' else W.CREW['hero'];s=scene(px,px,36);s.render.film_transparent=True;p=standing(who if who!='captain' else 'hero',0);p.R=('free',V3(-.27,-.04,.035),(-.05,-.25,-1.),(1,-.12,0.));p.tool=None;p.head=(.0,-.02,0.);root,l=dress_up(who if who!='captain' else 'hero',p,blink);wd=w.get('wide',1.)**.6;root.scale=(wd,wd,1.);ez=C.ez;be=w.get('beast');hz=w.get('hz',1.)
     wo=bpy.data.worlds.new('w');s.world=wo;wo.use_nodes=True;wo.node_tree.nodes['Background'].inputs[0].default_value=(.34,.44,.60,1);wo.node_tree.nodes['Background'].inputs[1].default_value=.55
     area((-.9,-1.5,ez+.8),(0,-.05,ez),34,.5,(1.,.84,.66));area((1.2,-.9,ez+.1),(0,-.05,ez),7,.8,(.60,.76,1.));area((.8,1.0,ez+.7),(0,0,ez),38,.5,(.62,.78,1.));area((-.8,.9,ez+.4),(0,0,ez),16,.4,(1.,.70,.42));d=3.0;f=.60 if not be else .80*hz/1.2
-    f*=1.12 if who in('hattersley','herdwick','bassett','cupping','loveday') else 1.;up=dict(cupping=.095,loveday=.045,skerry=.02,wick=.02,broad1=.02,broad2=.02,bassett=.085,herdwick=.03,hattersley=.03,tuppence=.05,hollis=.03).get(who,-.005);camera((-.30,-d,ez+.10),(0,-.03,ez-.055+up),36/f*d/1.0*.98 if 0 else 50,2.8,d,0);c=bpy.context.scene.camera;c.data.type='ORTHO';c.data.ortho_scale=f;c.data.dof.use_dof=False;s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=.25;s.render.image_settings.color_mode='RGBA';shoot(path)
+    f*=1.12 if who in('suet','hattersley','herdwick','bassett','cupping','loveday') else 1.;up=dict(suet=.05,cupping=.095,loveday=.045,skerry=.02,wick=.02,broad1=.02,broad2=.02,bassett=.085,herdwick=.03,hattersley=.03,tuppence=.05,hollis=.03).get(who,-.005);camera((-.30,-d,ez+.10),(0,-.03,ez-.055+up),36/f*d/1.0*.98 if 0 else 50,2.8,d,0);c=bpy.context.scene.camera;c.data.type='ORTHO';c.data.ortho_scale=f;c.data.dof.use_dof=False;s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=.25;s.render.image_settings.color_mode='RGBA';shoot(path)
 if __name__=='__main__':
     a=sys.argv;from PIL import Image
     if a[1]=='look':

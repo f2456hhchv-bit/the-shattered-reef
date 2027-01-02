@@ -77,25 +77,30 @@ def tarhat(ez):
     root=link(bpy.data.objects.new('hatroot',None));b0=set(bpy.data.objects);f=NT('tar');f.set(Base_Color=f.mix(f.noise(30,8),(.010,.011,.013),(.032,.034,.038)),Roughness=.32,Coat_Weight=.3,Normal=f.bump(f.noise(60,6),.003,.7));B.lathe('th',[(.001,.118),(.080,.116),(.090,.108),(.095,.050),(.100,.012),(.112,.004),(.145,.0),(.160,.010),(.158,.016),(.140,.008)],f.m,70,.05,(0,.0,.012),1,1.12);B.lathe('thb',[(.1005,.014),(.1035,.018),(.1010,.046),(.0980,.049)],Kflat((.055,.10,.22),.5),60,0,(0,0,.012),0,1.12);B.lathe('bdg',[(.001,.0),(.016,.0),(.018,-.004)],metal('bd',(.72,.48,.15),.3),20,0,(0,0,0),0);o=[o for o in bpy.data.objects if o.name.startswith('bdg')][-1];o.rotation_euler=(math.pi/2,0,0);o.location=(0,-.118,.052)
     for o in set(bpy.data.objects)-b0:o.parent=root
     return root
+def tophat(ez):
+    root=link(bpy.data.objects.new('hatroot',None));b0=set(bpy.data.objects);f=NT('felth');f.set(Base_Color=f.mix(f.noise(40,6),(.018,.018,.022),(.050,.052,.060)),Roughness=.5,Sheen_Weight=.6);B.lathe('topper',[(.001,.190),(.090,.190),(.097,.182),(.092,.100),(.096,.020),(.100,.004),(.128,.0),(.152,.010),(.158,.020)],f.m,64,.03,(0,.0,.012),1,1.12);B.lathe('ribbon',[(.0985,.010),(.1010,.014),(.0985,.046),(.0960,.049)],Kflat((.30,.035,.028),.5),60,0,(0,0,.012),0,1.12)
+    for o in set(bpy.data.objects)-b0:o.parent=root
+    return root
 white=(.66,.64,.59);monk=lambda a,b_,sd,fat:dict(face=H.add(old('male','caucasian',1.,fat),{'head/head-age-incr':.15,'nose/nose-scale-horiz-incr':.3,'head/head-scale-horiz-incr':.4,'head/head-scale-vert-incr':.35},b('cheek/#-cheek-volume-incr',.3+.4*max(0,fat))),hat=cowl(a,b_),tone=(1.05,.88,.80),haircol=(white,.95),browcol=(.55,.53,.49),hair=False,cloth=dict(coat=(a,b_),scarf=(a,b_)),cut=dict(open=-1.),extra=growth(9000,lambda x,y,z:lipz(x,y,z),tash,lambda x,y,z:.040+0*x,sd,150,r=.00013,name='mtash',col=white,grey=.95,curl=.25),look=dict(skirt=.90,gap=.015,flare=1.5,dress=True),sc=1.16,wide=1.+.12*max(0,fat),hold='lantern')
 W.CREW|=dict(
  skerry=dict(face=H.add(old('male','caucasian',.3,.2),{}),beast='skerry',hz=1.22,hat=W.bare,tone=(.28,.31,.34),hair=False,cloth=dict(coat=((.36,.21,.020),(.72,.47,.070)),scarf=((.20,.030,.020),(.46,.085,.055))),cut=dict(open=-1.),look=dict(skirt=.36,gap=.03,leg=((.022,.032,.055),(.070,.095,.150)),boot=((.030,.034,.030),(.085,.092,.080))),sc=.94),
- suet=dict(face=H.add(old('male','caucasian',.75,1.),{'head/head-fat-incr':.7,'head/head-round':.35,'nose/nose-scale-horiz-incr':.5,'nose/nose-volume-incr':.5,'head/head-scale-horiz-incr':.45,'head/head-scale-vert-incr':.3},b('cheek/#-cheek-volume-incr',.7)),hat=W.bare,tone=(.96,.72,.58),haircol=((.11,.065,.035),.2),browcol=(.12,.07,.04),hair=False,cloth=dict(coat=((.14,.026,.016),(.34,.080,.052)),scarf=((.45,.42,.34),(.72,.68,.58))),extra=growth(10000,lambda x,y,z:lipz(x,y,z),tash,lambda x,y,z:.060+0*x,84,170,r=.00013,name='stash',col=(.050,.024,.011),grey=.05,curl=.35),look=dict(skirt=.30,gap=.20,leg=((.028,.028,.030),(.085,.085,.090)),boot=((.022,.013,.008),(.085,.050,.028)),apron=((.48,.45,.37),(.78,.74,.63))),sc=1.28,wide=1.24,mood={'mouth-corner-puller':.3}),
+ suet=dict(face=H.add(old('male','caucasian',.55,1.),{'head/head-fat-incr':.9,'head/head-round':.8,'nose/nose-scale-horiz-incr':.25,'nose/nose-volume-incr':.3,'chin/chin-width-incr':.5},b('cheek/#-cheek-volume-incr',1.)),hat=tophat,tone=(1.08,.84,.74),haircol=((.46,.20,.06),.15),browcol=(.36,.16,.05),hair=False,cloth=dict(coat=((.14,.026,.016),(.46,.080,.052)),scarf=((.45,.42,.34),(.80,.77,.66))),extra=growth(15000,jaw,down,lambda x,y,z:.034+0*x,84,0,r=.00013,name='whisk',col=(.46,.20,.06),grey=.1,curl=.6),look=dict(skirt=.30,gap=.20,leg=((.028,.028,.030),(.085,.085,.090)),boot=((.022,.013,.008),(.085,.050,.028)),apron=((.48,.45,.37),(.78,.74,.63))),sc=1.24,wide=1.26,mood={'mouth-corner-puller':.9}),
  wick=dict(face=H.add({M+'caucasian-female-old':1.,M+'universal-female-old-minmuscle-minweight':.8,M+'universal-female-old-minmuscle-averageweight':.2},LADY,{'head/head-age-incr':.3,'head/head-oval':.4},b('cheek/#-cheek-bones-incr',.7)),hat=W.bare,tone=(1.02,.91,.88),haircol=(white,.97),browcol=(.52,.50,.47),hair=False,cloth=dict(coat=((.020,.022,.030),(.080,.086,.108)),scarf=((.070,.022,.085),(.190,.075,.215))),cut=dict(open=-1.),extra=both_(swept(white,L=.085),bun(white,.090,.072,.052)),look=dict(skirt=.84,gap=.015,flare=1.7,dress=True),sc=1.20),
  cupping=dict(face=H.add(old('male','caucasian',.3,.5),{}),beast='cupping',hz=1.20,hat=W.bare,tone=(.16,.36,.10),hair=False,cloth=dict(coat=((.012,.080,.090),(.045,.220,.235)),scarf=((.40,.23,.03),(.74,.49,.10))),look=dict(skirt=.34,leg=((.040,.034,.026),(.120,.100,.075)),boot=((.025,.018,.013),(.090,.062,.042))),sc=1.10),
  loveday=dict(face=H.add(old('female','caucasian',.3,0.),{}),beast='loveday',hz=1.24,hat=W.bare,tone=(.78,.24,.24),hair=False,cloth=dict(coat=((.018,.030,.080),(.062,.100,.225)),scarf=((.45,.42,.34),(.72,.68,.58))),look=dict(skirt=.84,gap=.10,flare=1.7,dress=True),sc=1.22,hold='cutlass',extra2=spare_arms),
  broad1=monk((.030,.050,.110),(.100,.150,.290),86,.2),broad2=monk((.120,.034,.018),(.310,.100,.060),87,.9),
  guard=dict(face=H.add(old('male','caucasian',.3,0.),{'chin/chin-prominent-incr':.4,'head/head-scale-horiz-incr':.4,'head/head-scale-vert-incr':.3},b('cheek/#-cheek-bones-incr',.5)),hat=tarhat,tone=(1.0,.82,.72),haircol=((.10,.07,.045),.2),browcol=(.10,.07,.045),hair=False,cloth=dict(coat=((.016,.030,.085),(.058,.100,.230)),scarf=((.45,.43,.37),(.74,.71,.63))),look=dict(skirt=.30,leg=((.30,.29,.26),(.60,.58,.52)),boot=((.010,.010,.011),(.042,.040,.040))),sc=1.25,hold='cutlass',mood={'mouth-depression':.3}))
+for b_ in('broad1','broad2'):W.CREW[b_]['seat']=(-.010,.96)
 F.NAMES[:]='skerry suet wick cupping loveday broad1 broad2'.split();BIG=F.NAMES
 if __name__=='__main__':
     a=sys.argv;from PIL import Image
     if a[1]=='guard':
         os.makedirs(a[2],exist_ok=True)
-        for f in map(int,a[3:] or range(18)):
+        for f in map(int,a[3:] or range(26)):
             pth=f'{a[2]}/guard_{f}.png'
             if os.path.exists(pth[:-4]+'_s.png') and not a[3:]:continue
             t=time.time();s=stage(8,2,14);q=dpose(f)
-            if f<10:q.lean=.06;q.head=(q.head[0],.02,q.head[2])
+            if f<10 or f>17:q.lean=.06;q.head=(q.head[0],.02,q.head[2])
             root,l=dress_up('guard',q);spin(root,l,16,8,2,1.25);shoot(pth);shade(pth[:-4]+'_s.png',16,8,150,(54,92));print('guard',f,round(time.time()-t,1),flush=True)
     else:
         s0=F.sprite

@@ -127,10 +127,11 @@ def bloodw():
         for i,s in((6,1),(9,-1),(13,1)):leaf(T0,tuple(P[i]),(s,0,.75),.38,.10,mt((.05,.09,.03),(.26,.12,.05),6.,.45,coat=.3))
 # ---------- grit: glowing splinters of shell, and what each sort is kept in
 def grit(c,c2,seed,z=.0,R=.60,n=34,e=1.7):
+    e*=.8
     r=np.random.default_rng(seed);ms=[mt(c,c2,4.,.2,coat=.8,emit=e),mt(c2,tuple(min(1,x*1.5+.15) for x in c2),4.,.2,coat=.8,emit=e*1.2),mt((.66,.62,.52),(.88,.85,.76),5.,.35,coat=.4)]
     for i in range(n):
         a=r.uniform(0,2*pi);q=math.sqrt(r.uniform(0,1));x,y=q*R*cos(a),-q*R*.38*sin(a)-.12;h=z+.30*(1-q*q)+r.uniform(-.03,.05);d=V(cos(a)*q*.9+r.normal(0,.3),-.25,1.+r.normal(0,.2));d/=np.linalg.norm(d);L=r.uniform(.16,.34)*(1.25-.4*q);e_=np.cross(d,[0,1,0]);w=r.uniform(.055,.10);P=V(x,y,h);X=np.array([[P+d*L*t+e_*(w*(1-t)**.7*cos(b_)+.10*t*t*((i%2)*2-1))+V(0,1,0)*w*.55*(1-t)**.7*sin(b_) for b_ in lin(0,2*pi,7)[:-1]] for t in(-.35,.0,.35,.7,1.)]);grid('sp',X,ms[i%3],True).data.polygons.foreach_set('use_smooth',[False]*24)
-    bulb_=bpy.data.lights.new('p','POINT');bulb_.energy=14;bulb_.color=c2;bulb_.shadow_soft_size=.3;o=link(bpy.data.objects.new('p',bulb_));o.location=(0,-.5,z+.55)
+    bulb_=bpy.data.lights.new('p','POINT');bulb_.energy=5;bulb_.color=c2;bulb_.shadow_soft_size=.3;o=link(bpy.data.objects.new('p',bulb_));o.location=(0,-.5,z+.55)
 def spark(p,s,m,k=4):
     X=[];n=k*2
     for i in range(n):a=i*pi/k+pi/2;q=s if i%2==0 else s*.22;X.append((p[0]+q*cos(a),p[2]+q*sin(a)))
@@ -182,7 +183,7 @@ def gong():
 def eye_():
     F=turn(28,1.1);X=[];C=[];n=90;th=np.linspace(0,2*pi,40,endpoint=False);b=NT('bnd');c=b.n('Attribute');c.attribute_name='col';b.set(Base_Color=c.outputs['Color'],Roughness=.18,Coat_Weight=1.,Coat_Roughness=.05,Emission_Color=c.outputs['Color'],Emission_Strength=.12);pal=[V(.82,.79,.72),V(.20,.05,.42),V(.82,.79,.72),V(.02,.42,.42),V(.82,.79,.72),V(.72,.20,.40)]
     for i,t in enumerate(lin(0,1,n)):
-        for u in th:r=.38*math.sin(min(1,t*1.18)*pi*.93+.06)**.72*(1+.055*abs(sin(t*22+u*.5))-.03);X.append((r*sin(u),-r*cos(u),.92-1.84*t));C.append(pal[int((t*11+u/(2*pi)))%6])
+        for u in th:r=.38*math.sin(min(1,t*1.18)*pi*.93+.06)**.72*(1+.055*abs(sin(t*22+u*.5))-.03);X.append((r*sin(u),-r*cos(u),.92-1.84*t));C.append(pal[int(t*9+.25*sin(u*2))%6])
     o=grid('au',F(np.array(X).reshape(n,40,3)),b.m,True,0);q=o.data.attributes.new('col','FLOAT_COLOR','POINT');q.data.foreach_set('color',np.column_stack([np.array(C),np.ones(len(C))]).astype('f4').ravel());m=mt((1.,.86,.45),emit=3.5);spark((-.62,-.4,.56),.20,m);spark((.66,-.4,-.56),.15,m);spark((.60,-.4,.10),.08,m)
 @icon
 def bell():
@@ -218,7 +219,7 @@ def dice():
         T=turn(d,1.,x,z,y);limb('bn',T(np.array([(0,0,a) for a in lin(-.26,.26,9)])),.115+.05*np.abs(lin(-1,1,9))**2,b_,20);[ball(T(V(s*.115,0,t*.36)),.155,b_) for s in(-1,1) for t in(-1,1)];[slab(T,P,.05,pu,.006,-.120) for P in([(-.06,0),(0,-.09),(.06,0),(0,.09)],)]
 @icon
 def cup():
-    a=np.linspace(0,2*pi,112,endpoint=False);f=lambda R:np.array([[(r*(1+w*.045*cos(t*16))*cos(t),-.5*r*(1+w*.045*cos(t*16))*sin(t)-.0,z+r*.60*sin(t)*1.) for t in a] for r,z,w in R]);s=mt((.70,.66,.58),(.88,.85,.78),5.,.25,coat=.8);grid('o',f([(.001,-.40,0),(.40,-.40,0),(.72,-.14,1),(.90,.06,1),(.92,.08,1),(.88,.08,1),(.76,-.02,1)]),s,True,1);m=NT('w');n=m.noise(3,6,.6);m.set(Base_Color=m.mix(m.ramp(n,.4,.7),(.006,.030,.10),(.02,.13,.28)),Roughness=.04,Coat_Weight=1.,Normal=m.bump(n,.03,.6));grid('w',f([(.78,-.02,1),(.001,-.02,0)]),m.m,True,1);g=mt((1.,.76,.30),emit=3.);[tube('r',np.array([(q*cos(t),-.5*q*sin(t)-.02,-.0+q*.60*sin(t)) for t in lin(0,2*pi,40)]),.012,mt((.35,.62,.80),rough=.1,coat=1.)) for q in(.22,.44)];[ball((x,-.5*z/.6-.03,z+.0),r,g,(1,.5,1)) for x,z,r in((-.34,.10,.035),(.30,.14,.045),(.06,-.16,.055),(-.14,-.26,.030),(.42,-.10,.030),(-.02,.06,.07))]
+    a=np.linspace(0,2*pi,112,endpoint=False);f=lambda R:np.array([[(r*(1+w*.045*cos(t*16))*cos(t),.5*r*(1+w*.045*cos(t*16))*sin(t)-.0,z+r*.60*sin(t)*1.) for t in a] for r,z,w in R]);s=mt((.70,.66,.58),(.88,.85,.78),5.,.25,coat=.8);grid('o',f([(.001,-.40,0),(.40,-.40,0),(.72,-.14,1),(.90,.06,1),(.92,.08,1),(.88,.08,1),(.76,-.02,1)]),s,True,1);m=NT('w');n=m.noise(3,6,.6);m.set(Base_Color=m.mix(m.ramp(n,.4,.7),(.006,.030,.10),(.02,.13,.28)),Roughness=.04,Coat_Weight=1.,Normal=m.bump(n,.03,.6));grid('w',f([(.78,-.02,1),(.001,-.02,0)]),m.m,True,1);g=mt((1.,.76,.30),emit=3.);[tube('r',np.array([(q*cos(t),.5*q*sin(t)-.02,-.0+q*.60*sin(t)) for t in lin(0,2*pi,40)]),.012,mt((.35,.62,.80),rough=.1,coat=1.)) for q in(.22,.44)];[ball((x,.5*z/.6-.03,z+.0),r,g,(1,.5,1)) for x,z,r in((-.34,.10,.035),(.30,.14,.045),(.06,-.16,.055),(-.14,-.26,.030),(.42,-.10,.030),(-.02,.06,.07))]
 @icon
 def timer():
     F=lambda P:(lambda Q:np.stack([Q[...,0],-Q[...,2],Q[...,1]],-1))(np.asarray(P));m=NT('am');v=m.attr('a');n=m.noise(6,8,.65);w=m.math('SINE',m.math('MULTIPLY',v,15.));m.set(Base_Color=m.mix(m.ramp(w,.1,.9),(.17,.090,.045),m.mix(m.ramp(n,.3,.7),(.50,.36,.22),(.72,.58,.40))),Roughness=.35,Coat_Weight=.5,Normal=m.bump(m.math('ADD',w,n),.05,.9))

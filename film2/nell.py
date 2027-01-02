@@ -70,13 +70,15 @@ def strands(name,C,r0,r1,m):
     n,k=C.shape[:2];h=bpy.data.hair_curves.new(name);h.add_curves([k]*n);h.position_data.foreach_set('vector',C.reshape(-1).astype('f4'));R=np.tile(np.interp(np.linspace(0,1,k),[0,.6,1],[r0,r0*.9,r1]),n).astype('f4')
     a=h.attributes.get('radius') or h.attributes.new('radius','FLOAT','POINT');a.data.foreach_set('value',R);return link(bpy.data.objects.new(name,h),m)
 # ---------- materials
+import os as _os
+SOFT=lambda:_os.environ.get('REEF_SOFT')=='1'   # the game's people: clean skin and cloth. The film keeps its grime
 def skin():
-    s=NT('skin');lip=s.attr('lip');blush=s.attr('blush');eye=s.attr('eye')
-    m1=s.noise(38,5);m2=s.noise(140,4);base=s.mix(s.ramp(m1,.35,.68),(.60,.335,.235),(.74,.475,.36));base=s.mix(s.math('MULTIPLY',s.ramp(m2,.45,.7),.35),base,(.52,.235,.17))
-    base=s.mix(s.math('MULTIPLY',blush,.55),base,(.66,.215,.15));base=s.mix(s.math('MULTIPLY',eye,.55),base,(.40,.185,.15))
+    s=NT('skin');sf=SOFT();lip=s.attr('lip');blush=s.attr('blush');eye=s.attr('eye')
+    m1=s.noise(38,5);m2=s.noise(140,4);base=s.mix(s.ramp(m1,.35,.68),*(((.70,.43,.32),(.75,.48,.365)) if sf else ((.60,.335,.235),(.74,.475,.36))));base=s.mix(s.math('MULTIPLY',s.ramp(m2,.45,.7),.06 if sf else .35),base,(.52,.235,.17))
+    base=s.mix(s.math('MULTIPLY',blush,.30 if sf else .55),base,(.76,.33,.25) if sf else (.66,.215,.15));base=s.mix(s.math('MULTIPLY',eye,.18 if sf else .55),base,(.40,.185,.15))
     # freckles, two sizes
     w=s.n('VectorMath',operation='ADD');s.l(s.obj(),w.inputs[0]);nn=s.n('TexNoise');nn.inputs['Scale'].default_value=90;s.l(s.obj(),nn.inputs['Vector']);sc=s.n('VectorMath',operation='SCALE');s.l(nn.outputs[1],sc.inputs[0]);sc.inputs['Scale'].default_value=.006;s.l(sc.outputs[0],w.inputs[1]);wv=w.outputs[0]
-    fr=s.attr('freckle')
+    fr=s.math('MULTIPLY',s.attr('freckle'),.12 if sf else 1.)
     for scl,sz,amt in((210,.30,.62),(390,.30,.45)):
         v=s.vor(scl,wv);cid=s.n('TexVoronoi');cid.inputs['Scale'].default_value=scl;s.l(wv,cid.inputs['Vector']);sep=s.n('SeparateColor');s.l(cid.outputs['Color'],sep.inputs[0]);on=s.ramp(sep.outputs[0],.52,.60);d=s.math('MULTIPLY',s.ramp(v,sz,sz*.45),on);base=s.mix(s.math('MULTIPLY',s.math('MULTIPLY',d,fr),amt),base,(.27,.095,.042))
     lipc=s.mix(s.ramp(s.noise(260,3),.35,.7),(.42,.105,.085),(.56,.185,.145));base=s.mix(s.math('MULTIPLY',lip,.85),base,lipc)
@@ -85,8 +87,8 @@ def skin():
     t=s.math('ADD',s.math('MULTIPLY',s.math('SUBTRACT',x,ax),(bx-ax)/L2),s.math('MULTIPLY',s.math('SUBTRACT',z,az),(bz-az)/L2),clamp=True);dx=s.math('SUBTRACT',x,s.math('ADD',s.math('MULTIPLY',t,bx-ax),ax));dz=s.math('SUBTRACT',z,s.math('ADD',s.math('MULTIPLY',t,bz-az),az));wob=s.math('MULTIPLY',s.math('SUBTRACT',s.noise(300,2),.5),.0016)
     dist=s.math('SQRT',s.math('ADD',s.math('POWER',s.math('ADD',dx,wob),2),s.math('MULTIPLY',dz,dz)));front=s.ramp(sp.outputs[1],-.05,-.07);scar=s.math('MULTIPLY',s.ramp(dist,.0019,.0005),front);base=s.mix(s.math('MULTIPLY',scar,.75),base,(.80,.50,.42))
     # dirt and salt
-    g=s.math('MULTIPLY',s.ramp(s.noise(24,7,.65),.56,.74),.30);base=s.mix(g,base,(.17,.095,.065))
-    pore=s.vor(1150,feature='F1');fine=s.noise(700,3);crease=s.vor(520,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.45),.8),s.math('MULTIPLY',fine,.55));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(crease,0,.12),.45));b=s.bump(h,.00022,.55)
+    g=s.math('MULTIPLY',s.ramp(s.noise(24,7,.65),.56,.74),.0 if sf else .30);base=s.mix(g,base,(.17,.095,.065))
+    pore=s.vor(1150,feature='F1');fine=s.noise(700,3);crease=s.vor(520,feature='DISTANCE_TO_EDGE');h=s.math('ADD',s.math('MULTIPLY',s.ramp(pore,.05,.45),.8),s.math('MULTIPLY',fine,.55));h=s.math('ADD',h,s.math('MULTIPLY',s.ramp(crease,0,.12),.45));b=s.bump(h,.00022,.12 if sf else .55)
     lw=s.n('TexWave');lw.inputs['Scale'].default_value=210;lw.inputs['Distortion'].default_value=3.5;lw.inputs['Detail'].default_value=3;s.l(s.obj(),lw.inputs['Vector']);b=s.bump(s.math('MULTIPLY',lw.outputs[1],lip),.00035,.7,b);b=s.bump(scar,.0009,.9,b)
     oil=s.attr('oil');ro=s.math('SUBTRACT',s.math('ADD',.50,s.math('MULTIPLY',s.math('SUBTRACT',m2,.5),.25)),s.math('MULTIPLY',oil,.13));ro=s.math('SUBTRACT',ro,s.math('MULTIPLY',lip,.14))
     s.set(Base_Color=base,Roughness=ro,Subsurface_Weight=.9,Subsurface_Radius=(1.,.34,.17),Subsurface_Scale=.0042,Specular_IOR_Level=.46,Normal=b,Coat_Weight=.05,Coat_Roughness=.28);return s.m
@@ -105,9 +107,9 @@ def felt():
     s=NT('hat');n=s.noise(30,8,.65);f=s.noise(900,4,.8);c=s.mix(s.ramp(n,.35,.7),(.010,.010,.014),(.040,.034,.034));wear=s.math('MULTIPLY',s.attr('edge'),s.ramp(s.noise(70,6,.7),.38,.62));c=s.mix(wear,c,(.15,.105,.070));salt=s.ramp(s.noise(16,9,.72),.60,.70);c=s.mix(s.math('MULTIPLY',salt,.35),c,(.16,.15,.135))
     b=s.bump(n,.004,.5);b=s.bump(f,.0008,.55,b);s.set(Base_Color=c,Roughness=.82,Sheen_Weight=.35,Sheen_Roughness=.4,Normal=b);return s.m
 def cloth(name,a,b,weave=1500,rough=.85,sheen=.5):
-    s=NT(name);n=s.noise(26,8,.62);c=s.mix(s.ramp(n,.32,.72),a,b);sp=s.n('SeparateXYZ');s.l(s.obj(),sp.inputs[0]);u=s.n('UVMap').outputs[0];w1=s.n('TexWave',bands_direction='X');w2=s.n('TexWave',bands_direction='Z')
+    s=NT(name);n=s.noise(26,8,.62);c=s.mix(s.ramp(n,.32,.72),tuple(x*.28+y*.72 for x,y in zip(a,b)) if SOFT() else a,b);sp=s.n('SeparateXYZ');s.l(s.obj(),sp.inputs[0]);u=s.n('UVMap').outputs[0];w1=s.n('TexWave',bands_direction='X');w2=s.n('TexWave',bands_direction='Z')
     for w in(w1,w2):w.inputs['Scale'].default_value=weave/6.28;w.inputs['Distortion'].default_value=1.5;s.l(s.obj(),w.inputs['Vector'])
-    h=s.math('MAXIMUM',w1.outputs[1],w2.outputs[1]);fz=s.noise(1400,3,.8);c=s.mix(s.math('MULTIPLY',h,.25),c,tuple(x*1.5 for x in b));g=s.ramp(s.noise(13,8,.7),.55,.75);c=s.mix(s.math('MULTIPLY',g,.5),c,tuple(x*.35 for x in a))
+    h=s.math('MAXIMUM',w1.outputs[1],w2.outputs[1]);fz=s.noise(1400,3,.8);c=s.mix(s.math('MULTIPLY',h,.25),c,tuple(x*1.5 for x in b));g=s.ramp(s.noise(13,8,.7),.55,.75);c=s.mix(s.math('MULTIPLY',g,.06 if SOFT() else .5),c,tuple(x*.35 for x in a))
     bb=s.bump(n,.006,.35);bb=s.bump(s.math('ADD',h,s.math('MULTIPLY',fz,.8)),.0007,.6,bb);s.set(Base_Color=c,Roughness=rough,Sheen_Weight=sheen,Sheen_Roughness=.35,Normal=bb);return s.m
 def metal(name,c,rough=.32,scale=1):
     s=NT(name);n=s.noise(60*scale,8,.7);t=s.ramp(n,.42,.68);s.set(Base_Color=s.mix(t,c,tuple(x*.25 for x in c)),Metallic=1,Roughness=s.math('ADD',rough,s.math('MULTIPLY',t,.35)),Normal=s.bump(s.noise(240*scale,5,.7),.0006,.5));return s.m

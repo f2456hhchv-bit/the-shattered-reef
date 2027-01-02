@@ -14,8 +14,8 @@ def become(who):
     C.skin=skin
 # ---------- beards and short hair: rooted on the resting face, carried by the head
 def growth(n,where,flow,ln,seed,clump=0,r=.00006,name='beard',col=None,grey=.5,curl=.0):
-    key=f'/tmp/gr_{name}_{seed}.npz'
     def go(t,A,HF,hR,hT,rotated):
+        import hashlib;key=f'/tmp/gr_{name}_{seed}_{hashlib.md5(C.P0.tobytes()).hexdigest()[:10]}.npz'   # hair belongs to one head
         if os.path.exists(key):X=np.load(key)['a']
         else:
             g=np.random.default_rng(seed);o=H.part('tmp',H.shape(C.OLD),['body']);me=o.data;p=C.P0[np.array(o['ids'])];bm=bmesh.new();bm.from_mesh(me);bv=BVHTree.FromBMesh(bm);me.calc_loop_triangles();T_=np.array([q.vertices[:] for q in me.loop_triangles]);c=p[T_].mean(1);d=where(c[:,0],c[:,1],c[:,2]-C.ez);ar=np.linalg.norm(np.cross(p[T_[:,1]]-p[T_[:,0]],p[T_[:,2]]-p[T_[:,0]]),axis=1)*d;i=g.choice(len(T_),n,p=ar/ar.sum());u=g.random((n,2));m=u.sum(1)>1;u[m]=1-u[m];R=p[T_[i,0]]+(p[T_[i,1]]-p[T_[i,0]])*u[:,:1]+(p[T_[i,2]]-p[T_[i,0]])*u[:,1:];nm=np.cross(p[T_[i,1]]-p[T_[i,0]],p[T_[i,2]]-p[T_[i,0]]);nm/=np.linalg.norm(nm,axis=1)[:,None]+1e-12

@@ -8,20 +8,22 @@ def keys(tab,x):
 class Pose:
     def __init__(s,legL,legR,lean=.05,twist=0.,R=None,L=None,head=(0.,.06,0.),skirt=0.,tool=None,two=0.,curlR=(1.05,1.45,.95),curlL=(.45,.55,.40),wind=.1,roll=0.,low=0.):s.__dict__.update({k:v for k,v in locals().items() if k!='s'})
     def __call__(s,r,t):
-        for sd,(hip,knee,sp) in(('L',s.legL),('R',s.legR)):
-            g=1 if sd=='L' else -1;r.turn('upperleg01.'+sd,rig.rot((0,1,0),-sp*g)@rig.rot((1,0,0),hip));r.turn('lowerleg01.'+sd,rig.rot((1,0,0),knee));r.turn('foot.'+sd,rig.rot((1,0,0),-(hip+knee)*.9 if s.low==0 else s.low))
+        for sd,(hip,knee,sp,*ft) in(('L',s.legL),('R',s.legR)):
+            g=1 if sd=='L' else -1;r.turn('upperleg01.'+sd,rig.rot((0,1,0),-sp*g)@rig.rot((1,0,0),hip));r.turn('lowerleg01.'+sd,rig.rot((1,0,0),knee));r.turn('foot.'+sd,rig.rot((1,0,0),ft[0]-(hip+knee) if ft else -(hip+knee)*.9 if s.low==0 else s.low))
         r.turn('spine05',rig.rot((0,0,1),s.twist*.5)@rig.rot((1,0,0),s.lean*.6));r.turn('spine02',rig.rot((0,0,1),s.twist*.6)@rig.rot((0,1,0),s.roll))
         r.solve();s.held=None
         for sd,h in(('R',s.R),('L',s.L)):
             if h is None:continue
             g=1 if sd=='L' else -1
-            if h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None)
+            if h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None,h[4] if len(h)>4 else None)
             elif h[0]=='on':s.grip(r,sd,s.held[0]+s.held[1]@V3(*h[1]),s.held[1]@nz(h[2]),None)
             else:_,pos,fwd,palm=h[:4];r.arm(sd,pos,h[5] if len(h)>5 else (g*.62,.42,.20));r.hand(sd,fwd,palm,h[4] if len(h)>4 else s.curlL,.5)
-    def grip(s,r,sd,g,u,pole):
+    def grip(s,r,sd,g,u,pole,edge=None):   # edge: the way the knuckles, and so the blade, must look
         q=1 if sd=='L' else -1;w=np.asarray(g,float);tgt=w-V3(0,-.06,0)
         for _ in range(3):
-            r.arm(sd,tgt,pole if pole is not None else (q*.60,.25,.02));E=J_(r,f'lowerarm01.{sd}');Wr=J_(r,f'wrist.{sd}');fd=nz(Wr-E);f=fd-u*(fd@u);f=nz(f) if np.linalg.norm(f)>.25 else nz(V3(0,-1,0)-u*(-u[1]));n=np.cross(u,f)*(1 if sd=='R' else -1);tgt=w-f*.085-n*.030
+            r.arm(sd,tgt,pole if pole is not None else (q*.60,.25,.02));E=J_(r,f'lowerarm01.{sd}');Wr=J_(r,f'wrist.{sd}');fd=nz(Wr-E);f=fd-u*(fd@u);f=nz(f) if np.linalg.norm(f)>.25 else nz(V3(0,-1,0)-u*(-u[1]))
+            if edge is not None and edge[3]>0:e=V3(*edge[:3]);e=e-u*(e@u);f=nz(f*(1-edge[3])+nz(e)*edge[3])
+            n=np.cross(u,f)*(1 if sd=='R' else -1);tgt=w-f*.085-n*.030
         r.hand(sd,f,n,s.curlR,1.)
         r.solve();wr=J_(r,f'wrist.{sd}')
         if sd=='R':s.held=(wr+f*.085+n*.030,np.stack([n,f,u],1))
@@ -54,23 +56,42 @@ def xbow(T,drawn=1.):
     if drawn>.5:rod_(T,(0,.08,.105),(0,.46,.100),.007,ash());rod_(T,(0,.46,.10),(0,.51,.10),.012,steel(),.001)
 TOOLS=dict(axe=axe,pick=pick,rod=fish,sword=sword,knife=knife,pistol=pistol,xbow=xbow,xbow0=lambda T:xbow(T,0.))
 # ---------- the strips the game asks for
+TH,SHN=.3751,.3813;A1,A2=math.atan2(-.031,.372),math.atan2(.018,.381)     # thigh and shin: how long, and the way they already lean
+def leg2(dy,dz,pitch,sp):
+    """put an ankle dy behind and dz below the hip. the knee goes forward, the foot keeps its own angle to the ground"""
+    D=min(math.hypot(dy,dz),(TH+SHN)*.998);d=math.atan2(dy,dz);a=math.acos((TH*TH+D*D-SHN*SHN)/(2*TH*D));b=math.acos((SHN*SHN+D*D-TH*TH)/(2*SHN*D));t,k=d-a,d+b;h=t-A1;return (h,k-A2-h,sp,pitch)
+BALL,ANK=.125,.070      # ankle to ball of the foot, ankle to ground
+def smooth(x,tab):
+    """a closed curve through its keys"""
+    xs=[k[0] for k in tab];n=len(xs);i=max(j for j in range(n) if xs[j]<=x) if x>=xs[0] else -1;g=lambda j:(xs[j%n]+(j//n),tab[j%n][1]);x0,v0=g(i);x1,v1=g(i+1);p,q=g(i-1),g(i+2);u=(x-x0)/(x1-x0);m0=(v1-p[1])/(x1-p[0])*(x1-x0);m1=(q[1]-v0)/(q[0]-x0)*(x1-x0);return (2*u**3-3*u*u+1)*v0+(u**3-2*u*u+u)*m0+(-2*u**3+3*u*u)*v1+(u**3-u*u)*m1
+def foot(x,L,st,fr,hh,kick,lift,toe,heel):
+    """one foot through a stride: down ahead on the heel, flat while the body goes over it, off the toe, through the air.   L: ground covered in a stride, st: share of it spent standing"""
+    if x<st:
+        u=x/st;y=fr+L*x;off=max(0,(u-.55)/.45)**1.6;pit=toe*off-heel*max(0,1-u/.16);w=pit if pit>0 else 0
+        return y-BALL*(1-math.cos(w))*-1.,ANK+BALL*math.sin(w)+max(0,-pit)*.05,pit
+    u=(x-st)/(1-st);y1,z1,p1=foot(st-1e-6,L,st,fr,hh,kick,lift,toe,heel);e=u*u*(3-2*u);y=y1+(fr-y1)*e;z=z1+(ANK+heel*.05-z1)*e+kick*math.sin(math.pi*u)**1.2*(1-.45*u)+lift*math.sin(math.pi*min(1,u*1.05))*u;return y,z,p1*(1-u)**1.3*1.0+(-heel)*max(0,(u-.55)/.45)
+def gait(ph,L,st,fr,hh,bob,kick,lift,toe,heel,sp,fly=0.):
+    o=[];zmin=[]
+    for p in(0.,.5):y,z,w=foot((ph+p)%1.,L,st,fr,hh,kick,lift,toe,heel);o.append((y,z,w));zmin.append(z)
+    h=hh+bob*math.cos((ph-st*.5)*4*math.pi);return [leg2(y,h-z,w,sp) for y,z,w in o],max(0,h-hh)*fly
+def swing_(g,sw,wide,y0,z0,amp,up,bend):   # an arm, forward when sw is up
+    f=max(0,sw);b=max(0,-sw);return ('free',V3(g*(wide-.055*f+.010*b),y0-amp*sw,z0+up*f+up*.25*b),(-g*(.10+.25*f*bend),-.35-.5*bend*(.5+f),-1.+bend*(.75+.55*f)),(-g,-.10,0.),(.75+.5*bend,1.0+.3*bend,.7+.2*bend),(g*.40,.62,.10))
 def run(ph):
-    o=[]
-    for p in(0.,.5):
-        q=(ph+p)%1.*2*math.pi;s,c=math.sin(q),math.cos(q);lift=max(0,c)**1.2;o.append((-.16-.50*s-.30*lift,.22+1.35*max(0,math.cos(q+.45))**1.4+.10*max(0,s),.0))
-    S=math.sin(ph*2*math.pi);a=lambda g,sw:('free',V3(g*(.235-.05*max(0,sw)),-.12-.26*sw,.17+.20*max(0,sw)+.05*max(0,-sw)),(-g*.25*max(0,sw),-.75-.2*sw,.35+.5*sw),(-g,-.1,.1),(1.0,1.3,.9),(g*.50,.75,-.05))
-    return Pose(o[0],o[1],.20,.30*S,a(-1,S),a(1,-S),(0.,-.10,0.),S*1.05,wind=.6,roll=.04*S)
+    lg,fl=gait(ph,2.15,.36,-.32,.768,.022,.24,.08,.95,.10,.01,.6);S=math.sin((ph+.03)*2*math.pi);C_=math.cos((ph+.03)*2*math.pi)
+    p=Pose(lg[0],lg[1],.17,.24*C_,swing_(-1,C_,.215,-.10,.20,.215,.13,1.),swing_(1,-C_,.215,-.10,.20,.215,.13,1.),(0.,-.08,0.),C_*.85,wind=.6,roll=.03*S);p.lift=fl;return p
 def walk(ph):
-    o=[]
-    for p in(0.,.5):q=(ph+p)%1.*2*math.pi;s,c=math.sin(q),math.cos(q);o.append((-.27*s-.10*max(0,c),.06+.55*max(0,math.cos(q+.3))**1.5,.02))
-    S=math.sin(ph*2*math.pi);a=lambda g,sw:('free',V3(g*.265,-.035-.13*sw,.035+.03*max(0,sw)),(g*.05,-.30-.2*sw,-1.),(-g,-.12,0.))
-    return Pose(o[0],o[1],.05,.14*S,a(-1,S),a(1,-S),(0.,.05,0.),S*.55,wind=.25,roll=.02*S)
+    lg,fl=gait(ph,1.08,.62,-.285,.793,.010,.070,.02,.72,.26,.01);C_=math.cos((ph+.03)*2*math.pi);S=math.sin((ph+.03)*2*math.pi)
+    return Pose(lg[0],lg[1],.045,.11*C_,swing_(-1,C_,.235,-.035,.045,.135,.045,.12),swing_(1,-C_,.235,-.035,.045,.135,.045,.12),(0.,.05,0.),C_*.50,wind=.25,roll=.022*S)
 def stand(k):
-    b=math.sin(k*math.pi/2);a=lambda g:('free',V3(g*(.270+.004*b),-.04,.035+.008*b),(g*.05,-.25,-1.),(-g,-.12,0.));return Pose((-.06,.06,.07),(.05,.05,.07),.02+.012*b,0.,a(-1),a(1),(.05*b,.06,0.),.0,wind=.08+.06*b)
+    b=math.sin(k*math.pi/2);a=lambda g:('free',V3(g*(.236+.004*b),-.045,.030+.008*b),(-g*.06,-.30,-1.),(-g,-.12,0.),(.55,.70,.5),(g*.45,.55,.15));return Pose((-.06,.06,.015),(.05,.05,.015),.02+.012*b,0.,a(-1),a(1),(.05*b,.06,0.),.0,wind=.08+.06*b)
 ST=((-.34,.34,.06),(.20,.24,.08))      # feet set, left foot forward
 def chop(k,tool,two):
     u_,g_,tw,ln,hp=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.05,-.35,1.),(-.13,-.30,.34),-.15,.02,.06),(2,(-.25,.95,.60),(-.17,.00,.72),-.50,-.10,.02),(4,(.0,-.35,.95),(-.07,-.34,.66),.00,.06,.06),(5,(.12,-1.,.10),(.02,-.48,.26),.35,.24,.12),(7,(.16,-.80,-.55),(.06,-.44,.02),.48,.34,.16),(9,(.05,-.75,.60),(-.07,-.36,.18),.10,.12,.08)],k)[0:5]]
     L=('on',(0,0,-.20),(0,0,1)) if two else('free',V3(.30,-.12-.10*tw,.06+.05*abs(tw)),(.1,-.5,-.8),(-1,-.1,0.),(.9,1.1,.8));l,r=ST;return Pose((l[0]-hp,l[1]+hp*1.6,l[2]),(r[0]-hp,r[1]+hp*1.8,r[2]),ln,tw,('grip',g_,u_),L,(0.,.10+ln*.4,0.),.45,tool)
+def fell(k):
+    """an axe at a standing tree: back over the shoulder, round and level, edge first into the near side of the trunk, and there it sticks. the tree stands a little to the left of where she faces"""
+    u_,g_,tw,ln,hp=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.35,-.55,.75),(-.09,-.37,.26),-.20,.05,.05),(1.5,(-.70,.35,.62),(-.24,-.16,.46),-.60,-.02,.04),(3,(-.72,.62,.38),(-.27,-.06,.50),-.80,-.05,.05),(4,(-.86,-.40,.22),(-.17,-.36,.38),-.25,.06,.09),(5,(.06,-1.,-.05),(.05,-.46,.22),.30,.16,.14),(6,(.11,-1.,-.03),(.055,-.465,.215),.33,.17,.15),(7,(.07,-1.,-.03),(.05,-.455,.22),.29,.15,.13),(9,(-.22,-.75,.50),(-.05,-.39,.24),-.05,.08,.07)],k)[0:5]]
+    l,r=ST;return Pose((l[0]-hp,l[1]+hp*1.6,l[2]),(r[0]-hp,r[1]+hp*1.8,r[2]),ln,tw,('grip',g_,u_,None,(1.,0.,-.22,float(np.interp(k,[3,4.6,7,9],[0,1,1,.3])))),('on',(0,0,-.20),(0,0,1)),(0.,.08+ln*.3,.30-tw*.3),.45,'axe')
 def slash(k):
     u_,g_,tw,ln=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.2,-.5,.9),(-.20,-.32,.30),-.25,.03),(2,(-.45,.75,.65),(-.28,-.02,.66),-.65,-.06),(4,(-.45,-.25,.9),(-.24,-.34,.60),-.20,.08),(5,(.35,-1.,.15),(.02,-.50,.36),.30,.18),(7,(.95,-.25,-.35),(.24,-.34,.08),.65,.20),(9,(.35,-.75,.5),(.02,-.36,.20),.15,.08)],k)];l,r=ST;return Pose((l[0]-.10,l[1]+.16,l[2]),(r[0]+.02,r[1]+.06,r[2]),ln,tw,('grip',g_,u_),('free',V3(.33,.02+.06*tw,.14),(.3,-.3,-.8),(-1,-.1,0.),(.7,.9,.6)),(-tw*.5,.06,0.),.5,'sword')
 def cast(k):
@@ -93,8 +114,8 @@ def aim(k,tool):
     q=[0,1,2,2,2,3,4,1,1,0][k];up=.35 if q==0 else 1.;kick={3:1.,4:.5}.get(q,0.);two=tool=='xbow';g=V3(-.07 if two else -.08,(-.34 if two else -.56)+.10*kick,.16+.26*up+.07*kick) if two else V3(-.08,-.40-.16*up+.10*kick,.10+.35*up+.10*kick);el=-(1-up)*.7+kick*.45;u=(0,math.sin(el),math.cos(el));hold='xbow0' if two and q in(3,4) else tool
     L=('free',g+V3(.10,-.10,-.03),(-.8,-.5,.1),(.0,-.1,1.),(.5,.7,.5)) if two else('free',V3(.29,.03,.06),(.1,-.3,-1.),(-1,-.1,0.),(.9,1.1,.8));return Pose((-.26,.20,.10),(.20,.16,.12),.03-.10*kick,-.15 if two else .30,('grip',g,u),L,(0. if two else -.2,.06,0.),.4,hold)
 def frames():
-    o={('h',k):(lambda k=k:run(k/16)) for k in range(16)}|{('h',16+k):(lambda k=k:stand(k)) for k in range(4)}|{('h',20+k):(lambda k=k:walk(k/8)) for k in range(8)}
-    A=[cast,lambda k:chop(k,'axe',True),lambda k:chop(k,'pick',True),fishing,slash,bow,lambda k:aim(k,'xbow'),lambda k:aim(k,'pistol'),lambda k:chop(k,'knife' if k<5 or k>8 else None,False)]
+    o={('h',k):(lambda k=k:run(k/16)) for k in range(16)}|{('h',16+k):(lambda k=k:stand(k)) for k in range(4)}|{('h',20+k):(lambda k=k:walk(k/16)) for k in range(16)}
+    A=[cast,fell,lambda k:chop(k,'pick',True),fishing,slash,bow,lambda k:aim(k,'xbow'),lambda k:aim(k,'pistol'),lambda k:chop(k,'knife' if k<5 or k>8 else None,False)]
     for t,f in enumerate(A):
         for k in range(10):o[('a',t,k)]=lambda f=f,k=k:f(k)
     return o
