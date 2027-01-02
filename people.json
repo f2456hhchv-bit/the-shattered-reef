@@ -1,34 +1,42 @@
 [
  {
-  "n": "run0",
-  "c": "glossstrips.py boy ../out/gboy3 h0 h8 h20 h28"
+  "n": "ic0",
+  "c": "gicons.py ../out/gic axe pistol copper cmackerel bag rope candle boat ssword poppy oyster crabmeat geode hook mendst gpin sdust cmoonf sberry"
  },
  {
-  "n": "run1",
-  "c": "glossstrips.py boy ../out/gboy3 h1 h9 h21 h29"
+  "n": "ic1",
+  "c": "gicons.py ../out/gic iaxe arrow iron burnt tonic cloth dice cod saxe bloodw wish dcrab oysters fan anchorst locket skyl clobster spoppy"
  },
  {
-  "n": "run2",
-  "c": "glossstrips.py boy ../out/gboy3 h2 h10 h22 h30"
+  "n": "ic2",
+  "c": "gicons.py ../out/gic pick bolt cbar biscuit quick softboots eye tunny spick glight gillus claw pearl clapper tiller sunring sibar moonw sholly"
  },
  {
-  "n": "run3",
-  "c": "glossstrips.py boy ../out/gboy3 h3 h11 h23 h31"
+  "n": "ic3",
+  "c": "gicons.py ../out/gic ipick shot ibar berries venom quiver cup ccod yew gblood gdivin mothdust amber lash jersey moondrop stbar kingc sbloodw"
  },
  {
-  "n": "run4",
-  "c": "glossstrips.py boy ../out/gboy3 h4 h12 h24 h32"
+  "n": "ic4",
+  "c": "gicons.py ../out/gic rod spade nails feather tough key timer ctunny ybow poppyt rag silk honey sabre cloak withy pikef nshade skingc"
  },
  {
-  "n": "run5",
-  "c": "glossstrips.py boy ../out/gboy3 h5 h13 h25 h33"
+  "n": "ic5",
+  "c": "gicons.py ../out/gic sword coat sprat shell kelp sock compass round eel redt buckle leechoil seaglass catline hobs thornl conger steady smoonw"
  },
  {
-  "n": "run6",
-  "c": "glossstrips.py boy ../out/gboy3 h6 h14 h26 h34"
+  "n": "ic6",
+  "c": "gicons.py ../out/gic isword waist trout pads myrtle clive map gstorm ceel specs purse powder garnet drift waders ironl moonf lucky snshade"
  },
  {
-  "n": "run7",
-  "c": "glossstrips.py boy ../out/gboy3 h7 h15 h27 h35"
+  "n": "ic7",
+  "c": "gicons.py ../out/gic knife navy mackerel coins shroom gong book gfire sole maureen band braid sunstone ferry slips sloes lobster unseen kaxe"
+ },
+ {
+  "n": "ic8",
+  "c": "gicons.py ../out/gic bow log csprat button holly pudding wheel coal csole gravy gooseleg bottle moonstone lampst magpie silver cpikef sgin kpick"
+ },
+ {
+  "n": "ic9",
+  "c": "gicons.py ../out/gic xbow birch ctrout bell plank pipe anchor sbar pie match groast nest claws bellst earring nacre cconger pot srod"
  }
 ]

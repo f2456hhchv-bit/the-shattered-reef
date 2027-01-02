@@ -2,6 +2,7 @@
 from icons3d_e import *
 from icons3d_b import logs,ingot,orem,rocky,fish,cooked,SL,DK,plate,board,leaf,green,away,lemon,bowl
 import icons3d_b as B_
+rng=np.random.default_rng
 ST=lambda:mt((.30,.42,.62),(.80,.90,1.),7.,.16,met=.55,coat=.8,emit=.10)       # skyiron
 @icon
 def withy():
