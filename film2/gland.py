@@ -16,8 +16,10 @@ def paint_up(mats,val=2.1,sat=1.30,rough=.40,coat=.45,lim=.92):
             if q.is_linked:t.links.remove(q.links[0])
             q.default_value=rough if p.inputs['Metallic'].default_value<.5 else .25;p.inputs['Coat Weight'].default_value=max(coat,p.inputs['Coat Weight'].default_value);p.inputs['Coat Roughness'].default_value=.12
 _rocks=K.rocks
+def RK():m=mt((.66,.42,.23),(.92,.71,.46),3.,.34,coat=.5);m['up']=1;return m
 def shellrocks(p):
-    q=K.rockm;K.rockm=lambda *a,**k:mt((.70,.45,.25),(.93,.73,.48),3.,.34,coat=.5);_rocks(p);K.rockm=q
+    import gtrees;had=set(bpy.data.materials);gtrees.pebble(1.25,int(p[6]) if len(p)>6 else 1)
+    for m in set(bpy.data.materials)-had:m['up']=1
 K.rocks=shellrocks
 CEL=7.4
 def sites(x0,x1,y0,y1):
@@ -25,7 +27,7 @@ def sites(x0,x1,y0,y1):
 def sig(x,a,b):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def inland(S):
     """water that isn't the sea: rivers, tarns and ponds. they run with yolk"""
-    w=S.land<=0;k=(4/VY,4/PX);er=EDT(w,sampling=k)>3.3;from scipy.ndimage import label;lb,_=label(er);sea=lb==lb[0,0];sea=EDT(~sea,sampling=k)<3.5;return w&~sea
+    w=S.land<=0;k=(4/VY,4/PX);er=EDT(w,sampling=k)>3.3;from scipy.ndimage import label;lb,_=label(er);sea=lb==lb[0,0];sea=EDT(~sea,sampling=k)<3.5;I=w&~sea;lb,n=label(I);ar=np.bincount(lb.ravel());ar[0]=0;edge=set(np.unique(lb[EDT(~(w&sea))<2.5]));keep=[q for q in range(1,n+1) if q==ar.argmax() or (ar[q]>250 and q not in edge)];return np.isin(lb,keep)
 def gbuild(S,X0,Y0,W,H,res=.034):
     S.crop(X0/PX-5,(X0+W)/PX+5,Y0/VY-13,(Y0+H)/VY+15);S_=slice(S.j0,S.j0+S.L.shape[0]),slice(S.i0,S.i0+S.L.shape[1])
     if not hasattr(S,'inl'):S.inl=inland(S)
@@ -48,7 +50,7 @@ def gbuild(S,X0,Y0,W,H,res=.034):
     gro=np.exp(-(np.maximum(ds-.01,0)/.30)**1.35)*(1-pth*.85)*(1-sand)*(1-fld);dome=.05*(1-np.exp(-ds/1.4))
     bank=np.clip(-ys_/.50,0,1);rb=(1-(1-bank)**2.4)**.5;depth=.20
     Z=h+(dome-.36*gro)*(1-sand)*flat_+lo*.05-.035*pth;zy=lev*STEP-.24+np.where(riv,-.14*sig(yd,0,.8),0)+.010*md;Z=np.where(YL,zy,np.minimum(Z,zy+.02+(Z-zy)*rb) if 0 else zy*(1-rb)+Z*rb);Z=np.where((ys_>-.50)|YL,Z,h+(dome-.36*gro)*(1-sand)*flat_+lo*.05-.035*pth)
-    Z=np.where(S.at(S.YD,X,v)>-3.5,np.maximum(Z,-.50),Z);fur=np.sin((X+V_)*math.sqrt(.5)*1.25*2*math.pi);Z=Z+fld*fur*.07;gx,gy=np.gradient(Z,x,y);slope=np.hypot(gx,gy);ok=(1-pth)*(1-sand)*(1-fld)*(~YL)*(slope<1.1)
+    Z=np.where((S.at(S.YD,X,v)>-3.5)&(S.at(S.L,X,v)>-.3),np.maximum(Z,-.50),Z);fur=np.sin((X+V_)*math.sqrt(.5)*1.25*2*math.pi);Z=Z+fld*fur*.07;gx,gy=np.gradient(Z,x,y);slope=np.hypot(gx,gy);ok=(1-pth)*(1-sand)*(1-fld)*(~YL)*(slope<1.1)
     E=np.array([(e[2]/PX,e[3]/VY,{'bush':.8,'stone':0,'copper':0,'iron':0,'gstorm':0,'gfire':0,'kelp':0}.get(e[0],1.25)) for e in S.trees if X0/PX-4<e[2]/PX<(X0+W)/PX+4 and Y0/VY-6<e[3]/VY<(Y0+H)/VY+10]);E=E[E[:,2]>0] if len(E) else E;E=E if len(E) else np.array([(-999,-999,1.)]);tk=cKDTree(E[:,:2]);td,ti=tk.query(np.stack([(X+lo*.5).ravel(),(v+md*.25).ravel()],1),k=min(4,len(E)));td=td.reshape(-1,min(4,len(E)));ti=ti.reshape(td.shape);tm_=(np.exp(-(td/(E[:,2][ti]*1.05))**2.4)).sum(1).reshape(X.shape)
     mossy=sig(tm_+np.clip(fast(X,Y,.16,2,91)*1.6-.25,0,1)*1.2+.5*mar,.42,.58)*ok*sig(-ys_,.15,.55)*flat_*(1-np.clip(gro*1.1,0,1)*.6);Z=Z+mossy*(.07+.05*np.abs(md)+.02*fast(X,Y,9.,2,13))
     m=NT('shell');P=m.n('NewGeometry').outputs['Position'];a=m.attr;n=m.noise(.9,4,.6,P);n2=m.noise(6.,6,.65,P);v1=m.vor(.72,P);v2=m.vor(2.1,P);sz=m.noise(2.3,2,.5,P);c=m.mix(m.ramp(n,.3,.7),(.84,.57,.30),(.95,.74,.45));c=m.mix(m.math('MULTIPLY',m.ramp(n2,.35,.75),.25),c,(.95,.83,.64));rg=m.noise(.105,3,.5,P);c=m.mix(m.math('MULTIPLY',m.ramp(rg,.50,.66),.55),c,(.93,.52,.34));c=m.mix(m.math('MULTIPLY',m.ramp(rg,.46,.33),.60),c,(.98,.84,.50));c=m.mix(a('level'),c,(1.,.93,.80));c=m.mix(m.math('MULTIPLY',a('foot'),.60),c,(.50,.22,.09));c=m.mix(a('ash'),c,m.mix(m.ramp(n,.3,.7),(.34,.36,.44),(.60,.60,.64)));sp=m.math('MAXIMUM',m.ramp(m.math('ADD',v1,m.math('MULTIPLY',sz,.20)),.262,.235),m.math('MULTIPLY',m.ramp(m.math('ADD',v2,m.math('MULTIPLY',sz,.22)),.262,.225),.8));c=m.mix(m.math('MULTIPLY',sp,.60),c,(.84,.33,.15))
