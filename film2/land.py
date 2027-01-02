@@ -123,6 +123,7 @@ def decks(S,X0,Y0,W,H):
             P=[f(a+(s*hw*.8 if L else q),c+(q if L else s*hw*.8),-.10) for q in(-hl,hl)];t.beam(P[0],P[1],.060,.085)
         for q in np.arange(-hl+.3,hl,1.1):P=[f(a+(s*hw if L else q),c+(q if L else s*hw),-.20) for s in(-1,1)];t.beam(P[0],P[1],.055)
         b.done('deck',K.timber((.060,.042,.028),(.215,.160,.108),.25),.008);t.done('under',K.timber((.028,.020,.014),(.100,.070,.046),.3),.01)
+import homes as HM;HOMES=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'homes.json')))     # the houses that aren't boxes
 def put(S,X0,Y0,W,H,fz):
     """everything that stands on this window, or leans into it"""
     for i,t in enumerate(S.j['list']):
@@ -130,9 +131,9 @@ def put(S,X0,Y0,W,H,fz):
         if not(X0-mx*PX<t['x']<X0+W+mx*PX and Y0-3.5*VY<t['y']<Y0+H+my*VY):continue
         u,v=t['x']/PX,t['y']/VY;L=0
         if not t.get('wet'):L=float(S.at(S.lv,np.array([u]),np.array([v]),0)[0])
-        b=set(bpy.data.objects);K.kit_(t['t'],t['p']);n=[o for o in bpy.data.objects if o not in b and o.parent is None];q=link(bpy.data.objects.new('r',None));bpy.context.view_layer.update()
+        b=set(bpy.data.objects);hm=HOMES.get(S.name,{}).get(str(i)) if t['t']==0 else None;(HM.ALL[hm](t['p']) if hm else K.kit_(t['t'],t['p']));n=[o for o in bpy.data.objects if o not in b and o.parent is None];q=link(bpy.data.objects.new('r',None));bpy.context.view_layer.update()
         for o in n:o.parent=q
-        z=L*STEP;q.location=(u,-v-z*COT,z);q.scale=(t['p'][0]/100*(.74 if t['t']==23 else 1),)*3;q.rotation_euler=(0,0,-t['p'][5]/32*2*math.pi-math.pi/4)
+        z=L*STEP;q.location=(u,-v-z*COT,z);q.scale=(t['p'][0]/100*(.74 if t['t']==23 else 1),)*3;q.rotation_euler=(0,0,(math.pi/4 if t['p'][5] else -math.pi/4) if hm else -t['p'][5]/32*2*math.pi-math.pi/4)
 def draw(name,X0,Y0,W,H,spp,out,z=2,grass=1.,lay=True):
     t0=time.time();S=Land(name);s=view(int(W*z),int(H*z),PX*z,((X0+W/2)/PX,-(Y0+H/2)/VY,0),spp,True);light(s,3.6);s.view_settings.exposure=.70;s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG'
     S,fz,(x,y)=build(S,X0,Y0,W,H,grass);decks(S,X0,Y0,W,H);put(S,X0,Y0,W,H,fz);print('built',round(time.time()-t0,1),len(bpy.data.objects),flush=True)

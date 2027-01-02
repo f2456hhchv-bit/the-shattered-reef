@@ -16,7 +16,7 @@ jobs:
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'P'
           import json
-          j=json.load(open('land.json'));t=j['tiles'];n=j['each'];print('list='+json.dumps([dict(i=i,isle=j['isle'],spp=j['spp'],tiles=' '.join(map(str,t[i::-(-len(t)//n)]))) for i in range(-(-len(t)//n))]))
+          print('list='+json.dumps(json.load(open('land.json'))['list']))
           P
   draw:
     needs: plan
