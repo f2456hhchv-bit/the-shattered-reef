@@ -61,6 +61,11 @@ OAKW=((.055,.030,.016),(.21,.125,.070));PALE=((.095,.060,.034),(.31,.200,.115))
 def bulb(c,e,col=(1,.52,.18),r=.1):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=col;l.shadow_soft_size=r;o=link(bpy.data.objects.new('p',l));o.location=c;return o
 ROOF={36:((.050,.085,.125),(.115,.175,.245)),58:((.17,.052,.030),(.33,.115,.062)),59:((.19,.125,.045),(.37,.265,.105)),60:((.045,.070,.040),(.115,.165,.080)),2:((.15,.030,.022),(.30,.075,.045))}
 WALL={37:(.54,.47,.36),61:(.50,.31,.235),43:(.27,.165,.095),62:(.36,.42,.44)}
+THEME='little'
+def theme(nm):
+    """each island has its own colours. Big End is whitewash under blue slate and red tile, and the fort is tarred"""
+    global THEME;THEME=nm
+    if nm=='big':ROOF.update({45:((.040,.070,.115),(.105,.165,.240)),37:((.16,.045,.026),(.34,.110,.058)),35:((.030,.036,.046),(.085,.098,.120))});WALL.update({61:(.62,.59,.51),62:(.57,.56,.52),36:(.50,.41,.27)})
 # ---------- houses, in many shapes
 def house(p):
     """p as the game has it: size, roof, wall, width step, storeys, turn, seed, which way the ridge runs"""
@@ -152,15 +157,15 @@ def lighthouse(p):
     for j in range(20):a=j/20*2*math.pi;t.box((math.cos(a)*.66,math.sin(a)*.66,hh+.05),(.30,.100,.028),rz(a));t.pole((math.cos(a)*.90,math.sin(a)*.90,hh+.07),(math.cos(a)*.90,math.sin(a)*.90,hh+.42),.018,k=6) if j%2==0 else None
     ir=Lot(7);th=np.linspace(0,2*math.pi,41)
     for z in(.28,.43):[ir.beam((math.cos(a)*.90,math.sin(a)*.90,hh+z),(math.cos(b)*.90,math.sin(b)*.90,hh+z),.014) for a,b in zip(th[:-1],th[1:])]
-    cylm('lamproom',(0,0,hh+.10),(0,0,hh+.80),.40,light_((1,.62,.22),9.),24)
+    cylm('lamproom',(0,0,hh+.10),(0,0,hh+.80),.40,flat((.05,.06,.06),.12) if THEME=='big' else light_((1,.62,.22),9.),24)
     for j in range(8):a=j/8*2*math.pi;ir.pole((math.cos(a)*.44,math.sin(a)*.44,hh+.08),(math.cos(a)*.44,math.sin(a)*.44,hh+.82),.022,k=6)
     for z in(.10,.45,.80):[ir.beam((math.cos(a)*.44,math.sin(a)*.44,hh+z),(math.cos(b)*.44,math.sin(b)*.44,hh+z),.018) for a,b in zip(th[:-1],th[1:])]
     cap=Lot(6)
     for i in range(5):
         k=16;r0=.64-i*.125;z=hh+.86+i*.135
         for j in range(k):a=(j+.5*(i%2))/k*2*math.pi;cap.box((math.cos(a)*(r0-.05),math.sin(a)*(r0-.05),z),(.10,r0*math.pi/k*1.02,.014),rz(a)@eul(0,.80,0),.03)
-    ir.pole((0,0,hh+1.45),(0,0,hh+1.85),.022,.012);bpy.ops.mesh.primitive_uv_sphere_add(radius=.075,location=(0,0,hh+1.60));bpy.context.object.data.materials.append(iron((.55,.36,.12),.35));bulb((0,-.1,hh+.45),160,(1,.62,.25),.35)
-    n.done('foot',rockm(),.025);w.done('white',daub_brick((.62,.60,.53)),.014);b_.done('band',daub_brick((.42,.085,.055)),.014);t.done('wood',timber(),.008);ir.done('ir',iron(),0);cap.done('cap',tile((.15,.030,.022),(.34,.085,.050)),.005)
+    ir.pole((0,0,hh+1.45),(0,0,hh+1.85),.022,.012);bpy.ops.mesh.primitive_uv_sphere_add(radius=.075,location=(0,0,hh+1.60));bpy.context.object.data.materials.append(iron((.55,.36,.12),.35));bulb((0,-.1,hh+.45),0 if THEME=='big' else 160,(1,.62,.25),.35)
+    n.done('foot',rockm(),.025);w.done('white',daub_brick((.62,.60,.53)),.014);b_.done('band',daub_brick((.055,.105,.20) if THEME=='big' else (.42,.085,.055)),.014);t.done('wood',timber(),.008);ir.done('ir',iron(),0);cap.done('cap',tile(*(((.040,.070,.115),(.105,.165,.240)) if THEME=='big' else ((.15,.030,.022),(.34,.085,.050)))),.005)
 @once
 def daub_brick(t):m=NT('pbrick');g,u=piece(m);P=m.n('NewGeometry').outputs['Position'];n=m.noise(5,10,.7,P);c=m.mix(m.ramp(n,.35,.62),tuple(x*.55 for x in t),t);c=m.mix(m.math('MULTIPLY',g,.35),c,tuple(x*.55 for x in t));c=m.mix(m.math('MULTIPLY',m.ramp(m.noise(1.4,8,.72,P),.56,.66),.8),c,(.20,.18,.155));m.set(Base_Color=c,Roughness=.9,Normal=m.bump(n,.03,.9));return m.m
 def crate(p,hh=.33):
@@ -250,7 +255,7 @@ def belfry(p):
     if p[3]:belfry_bell()
     t.done('frame',timber(),.012);s.done('pads',rockm(),.025);tl.done('roof',tile(*ROOF[58]),.005);ir.done('ir',iron(),0)
 def belfry_bell():
-    u=np.linspace(0,1,20);rr=np.interp(u,[0,.10,.35,.70,.90,1],[.03,.17,.22,.27,.33,.37]);th=np.linspace(0,2*math.pi,48,endpoint=False);grid('bell',np.array([[(math.cos(a)*q,math.sin(a)*q,2.58-.56*k) for a in th] for k,q in zip(u,rr)]),iron((.60,.37,.13),.30),True,1,.02);cylm('clap',(0,0,2.5),(0,0,2.0),.02,iron(),8);bpy.ops.mesh.primitive_uv_sphere_add(radius=.055,location=(0,0,2.0));bpy.context.object.data.materials.append(iron())
+    u=np.linspace(0,1,20);rr=np.interp(u,[0,.10,.35,.70,.90,1],[.03,.17,.22,.27,.33,.37]);th=np.linspace(0,2*math.pi,48,endpoint=False);grid('bell',np.array([[(math.cos(a)*q,math.sin(a)*q,2.22-.56*k) for a in th] for k,q in zip(u,rr)])+[0,-1.18,.16],iron((.60,.37,.13),.30),True,1,.02);cylm('clap',(0,-1.18,2.52),(0,-1.18,1.82),.02,iron(),8);bpy.ops.mesh.primitive_uv_sphere_add(radius=.055,location=(0,-1.18,1.80));bpy.context.object.data.materials.append(iron());t=Lot(5);t.beam((0,-.60,2.52),(0,-1.42,2.52),.050);t.beam((0,-.66,2.05),(0,-1.10,2.50),.034);t.done('arm',timber(),.01)
 def forge(p):
     t=Lot(1);s=Lot(3);r=np.random.default_rng(12);tl=Lot(5);ir=Lot(7)
     for x in(-1.15,1.15):
@@ -294,6 +299,10 @@ def anchor(p):
     for s in(-1,1):mesh('fl',[(s*.60,-.06,.60),(s*.44,-.10,.40),(s*.38,.02,.50),(s*.44,.14,.40),(s*.60,.10,.60),(s*.47,.02,.58)],[[0,1,5],[1,2,5],[2,3,5],[3,4,5],[4,0,5],[0,4,3,2,1]],ir,False)
     q=np.linspace(0,6.283,24,endpoint=False);tube('ring',np.array([(math.cos(x)*.12,.28+.02*math.sin(x),1.53+math.sin(x)*.12) for x in q]),.022,ir,True);rp=clothy((.20,.15,.09),(.42,.33,.20));q=np.linspace(0,25,160);tube('coil',np.array([(.5+math.cos(x)*(.28-.004*x),-.25+math.sin(x)*(.28-.004*x),.03+.0035*x) for x in q]),.026,rp)
 def post(p):
+    if p[0]==185:   # the fort's stakes: split trunks, sharpened
+        r=np.random.default_rng(int(p[6]));t=Lot(int(r.integers(1,99)));z=100/p[0]
+        for k in range(6):x=-.59+.236*k;h=1.55+r.uniform(-.12,.14);R=.118+r.uniform(-.01,.012);a=np.array([x+r.normal(0,.01),r.normal(0,.02),-.1]);b=a+[r.normal(0,.03),r.normal(0,.03),h];t.pole(a*z*1.0,b*z,R*z,R*.95*z,9);t.pole(b*z,(b+[0,0,.24])*z,R*.95*z,.008*z,9)
+        L_=Lot(3);[L_.beam((-.72*z,-.12*z,q*z),(.72*z,-.12*z,q*z),.035*z) for q in(.55,1.1)];t.done('stake',timber((.050,.030,.017),(.185,.118,.068),.25),.006);L_.done('rail',timber(),.004);return
     t=Lot(1);t.pole((0,0,-1.5),(0,0,.46),.135,.125,12,4);t.done('post',timber((.035,.027,.020),(.135,.105,.078),.35),.012);rp=clothy((.24,.18,.11),(.50,.40,.25))
     for i in range(4):q=np.linspace(0,6.283,24,endpoint=False);tube('rope',np.array([(math.cos(x)*.150,math.sin(x)*.150,.12+i*.045+.01*math.sin(x+i)) for x in q]),.024,rp,True)
     cylm('cap',(0,0,.45),(0,0,.49),.145,iron((.14,.13,.12),.6),14,.12)
@@ -309,6 +318,32 @@ def menhir(p):
             a=k*10.5;rr=.15*(1-k*.85);h=bt.ray_cast(Vector((.05*1.0+math.cos(a)*rr,-2,1.05+math.sin(a)*rr)),Vector((0,1,0)))
             if h[0]:L.append(h[0]+h[1]*.004)
         if len(L)>6:tube('carve',np.array(L),.011,g)
+def deadtree(p):
+    """what the Raw leaves standing"""
+    r=np.random.default_rng(int(p[0])*3+int(p[6]));m=timber((.060,.050,.042),(.235,.205,.175),.12)
+    def limb(a,d,L,R,lv):
+        k=9;P=[a]
+        for i in range(k):d=d+r.normal(0,.17,3)+np.array([0,0,.05]);d/=np.linalg.norm(d);P.append(P[-1]+d*L/k)
+        P=np.array(P);cu=bpy.data.curves.new('limb','CURVE');cu.dimensions='3D';sp=cu.splines.new('POLY');sp.points.add(k);cu.bevel_depth=1.;cu.bevel_resolution=3
+        for i,(a_,q) in enumerate(zip(sp.points,P)):a_.co=(*q,1);a_.radius=R*(1-.80*i/k)*(1+.7*max(0,1-i/1.3)*(lv==0))
+        link(bpy.data.objects.new('limb',cu));cu.materials.append(m)
+        if lv<3:
+            for j in range([6,4,3][lv]):t=r.uniform(.38,1);i=min(k,int(t*k));a_=r.uniform(0,6.28);dd=d*.45+np.array([math.cos(a_),math.sin(a_),r.uniform(-.1,.5)]);limb(P[i],dd/np.linalg.norm(dd),L*r.uniform(.36,.58),R*.40,lv+1)
+    limb(np.array([0,0,-.06]),np.array([.12,.05,1.]),1.75,.145,0)
+def gun(p):
+    """a fort gun on its truck carriage, run out over the sea"""
+    w=Lot(3);i=Lot(5);t=Lot(7)
+    for s in(-1,1):
+        for k,(y,h) in enumerate(((-.30,.20),(0,.16),(.30,.11))):w.box((s*.17,y,.20+h/2+.04),(.045,.16,h/2+.06),None,.02)
+        for y in(-.30,.34):t.pole((s*.20,y,.12),(s*.30,y,.12),.12,.12,16);i.pole((s*.29,y,.12),(s*.33,y,.12),.035,.035,8)
+    for y in(-.30,.34):w.beam((-.22,y,.12),(.22,y,.12),.035)
+    w.box((0,.05,.20),(.15,.44,.03));a=np.array([0,.46,.50]);d=np.array([0,-1.,.06])
+    for q0,q1,r0,r1 in((0,.10,.125,.145),(.10,.55,.135,.115),(.55,1.18,.105,.082),(1.18,1.30,.088,.112),(1.30,1.34,.112,.098)):i.pole(a+d*q0,a+d*q1,r0,r1,20)
+    for q in(.12,.54,.62):i.pole(a+d*q,a+d*(q+.035),.140-.03*q,.140-.03*q,20)
+    i.pole(a-d*.10,a,.045,.06,12);i.pole((-.24,.0,.53),(.24,.0,.53),.035,.035,10);S=[(x*.13+.62,y*.13-.1,.07+z*.11) for z,n in((0,3),(1,2),(2,1)) for x in range(n) for y in range(n)]
+    for c in S:bpy.ops.mesh.primitive_uv_sphere_add(radius=.068,location=c,segments=14,ring_count=9);bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(iron((.05,.055,.06),.45))
+    w.done('car',timber((.10,.030,.018),(.30,.095,.055),.15),.010);t.done('truck',timber(),.008);i.done('barrel',iron((.05,.055,.06),.45),.006)
+    st=Lot(9);r=np.random.default_rng(2);[st.box((x*.36+r.normal(0,.02),y*.34+r.normal(0,.02),.005),(.17,.16,.04),rz(r.normal(0,.05)),.05) for x in(-1,0,1) for y in(-1,0,1)];st.done('pad',rockm(),.02)
 def crag(x,y,R,seed,m):   # a broken block: flat faces and sharp corners
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5,radius=1);o=bpy.context.object;me=o.data;P=np.array([v.co[:] for v in me.vertices]);r=np.random.default_rng(seed)
     for _ in range(13):n=r.normal(0,1,3);n/=np.linalg.norm(n);P-=np.maximum(0,P@n-r.uniform(.50,.72))[:,None]*n*.99
@@ -348,7 +383,7 @@ def ship(p):
                     def pt(q):w=hw(a)*math.sin(min(1.,q)*1.38)**.62;return (s*w,a*L_,kl(a)+(sh(a)-kl(a))*q**1.15)
                     A,B=pt(k/12),pt((k+1.1)/12);o_=.018 if k in(8,11) else 0;X.append([(A[0]+s*o_,)+A[1:],(B[0]+s*o_,)+B[1:],(B[0]-s*.035,)+B[1:],(A[0]-s*.035,)+A[1:]])
                 if len(X)>1:(t if k in(8,11) else b).grid(np.array(X),True)
-    for a in np.linspace(-.9,.95,24):w=hw(a)*.93;d.box((0,a*L_,.20+.05*a*a),(w,.100,.022),None,0,0) if not(wreck and r.random()<.35) else None
+    for a in np.linspace(-.9,.95,24):w=hw(a)*.96*math.sin(min(1.,max(.02,(.17+.05*a*a-kl(a))/(sh(a)-kl(a)))**(1/1.15))*1.38)**.62-.05;d.box((0,a*L_,.20+.05*a*a),(w,.100,.022),None,0,0) if not(wreck and r.random()<.35) else None
     w=hw(1.)*.95;[t.box((0,L_*1.0,z),(w*(.6+.4*min(1,(z+.9)/1.3)),.04,.085)) for z in np.arange(-.7,1.0,.17)];b.beam((0,-L_*.99,.9),(0,-L_*1.38,1.30),.050);wd=Lot(4);wd.pole((0,-.35,.1),(0,-.35,2.2 if wreck else 5.2),.095,.055 if not wreck else .09,12,5)
     if not wreck:
         wd.pole((-1.5,-.40,4.25),(1.5,-.40,4.25),.045,.045,8);wd.pole((-1.3,-.42,1.95),(1.3,-.42,1.95),.040,.040,8)
@@ -367,4 +402,4 @@ def ship(p):
         wd.pole((.2,-.4,2.2),(1.9,.6,.55),.075,.05,10,3);X=np.array([[(.5+1.1*w+.1*math.sin(q*9),-.3+.7*w-.5*q,1.95-1.15*w-.75*q*(1-.3*math.sin(w*9))) for q in np.linspace(0,1,8)] for w in np.linspace(0,1,14)]);grid('rag',X,clothy((.26,.24,.19),(.46,.43,.35)),False,1,.008)
     H_=[b.done('hull',timber((.040,.023,.013),(.155,.088,.048),.3 if not wreck else .6),0),t.done('trim',timber(tuple(x*.4 for x in trim),trim,.1),.006),d.done('deck',timber(*PALE,.15),.006),wd.done('mast',timber(*OAKW,.1),0)]
 def kit_(t,p):
-    F={0:house,1:lighthouse,7:rocks,8:barrel_,9:crate,11:lamp_,12:post,13:boat,14:fence,15:sign,16:well_,17:stall,18:tent,19:anchor,21:fire,22:menhir,23:ship,25:belfry,27:forge};F[t](p)
+    F={0:house,1:lighthouse,5:deadtree,20:gun,7:rocks,8:barrel_,9:crate,11:lamp_,12:post,13:boat,14:fence,15:sign,16:well_,17:stall,18:tent,19:anchor,21:fire,22:menhir,23:ship,25:belfry,27:forge};F[t](p)
