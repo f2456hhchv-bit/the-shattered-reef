@@ -1,62 +1,50 @@
 [
  {
-  "n": "gf-house0",
-  "c": "gforge.py ../out/sun_forge house 0 15"
+  "n": "dz0",
+  "c": "gdaisy.py ../out/daisy 0 1"
  },
  {
-  "n": "gf-house1",
-  "c": "gforge.py ../out/sun_forge house 15 15"
+  "n": "dz1",
+  "c": "gdaisy.py ../out/daisy 2 3"
  },
  {
-  "n": "gf-tree",
-  "c": "gforge.py ../out/sun_forge tree 0 36"
+  "n": "dz2",
+  "c": "gdaisy.py ../out/daisy 4 5"
  },
  {
-  "n": "gf-rocks",
-  "c": "gforge.py ../out/sun_forge rocks 0 24"
+  "n": "dz3",
+  "c": "gdaisy.py ../out/daisy 6 7"
  },
  {
-  "n": "gf-plant",
-  "c": "gforge.py ../out/sun_forge plant 0 36"
+  "n": "dz4",
+  "c": "gdaisy.py ../out/daisy 8 9"
  },
  {
-  "n": "gf-monster",
-  "c": "gforge.py ../out/sun_forge monster 0 24"
+  "n": "dz5",
+  "c": "gdaisy.py ../out/daisy 10 11"
  },
  {
-  "n": "gf-person",
-  "c": "gforge.py ../out/sun_forge person 0 30"
+  "n": "dz6",
+  "c": "gdaisy.py ../out/daisy 12 13"
  },
  {
-  "n": "gf-weapon",
-  "c": "gforge.py ../out/sun_forge weapon 0 40"
+  "n": "dz7",
+  "c": "gdaisy.py ../out/daisy 14 15"
  },
  {
-  "n": "gf-potion",
-  "c": "gforge.py ../out/sun_forge potion 0 48"
+  "n": "dz8",
+  "c": "gdaisy.py ../out/daisy 16 17"
  },
  {
-  "n": "gf-fish",
-  "c": "gforge.py ../out/sun_forge fish 0 30"
+  "n": "dz9",
+  "c": "gdaisy.py ../out/daisy 18 19"
  },
  {
-  "n": "gf-relic",
-  "c": "gforge.py ../out/sun_forge relic 0 24"
+  "n": "dz10",
+  "c": "gdaisy.py ../out/daisy 20 21"
  },
  {
-  "n": "gf-walkp",
-  "c": "gforge.py turns ../out/sun_forge_game person 0 9"
- },
- {
-  "n": "gf-walkm",
-  "c": "gforge.py turns ../out/sun_forge_game monster 1 5"
- },
- {
-  "n": "sunp-a",
-  "c": "gsunprops.py one ../out/sun_things chalk0 chalk1 chalk2 oldboat saltpan saltheap namewall namewall2 tamarisk0 parasol"
- },
- {
-  "n": "gf-stand",
-  "c": "gforge.py stand ../out/sun_forge_game house 4 5"
+  "n": "dz11",
+  "c": "gdaisy.py ../out/daisy 22"
  }
 ]
