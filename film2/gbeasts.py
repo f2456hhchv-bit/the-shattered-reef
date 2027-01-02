@@ -59,10 +59,16 @@ def leech(f):
     for s in(-1,1):tube('str',P[2:-3]+np.stack([s*r[2:-3]*.72,0*t[2:-3],r[2:-3]*.72],1),.016,mt((1.,.62,.16),rough=.15,coat=1.));eye1(H+V(s*.085,-.085,.105),.066,(.95,.75,.10),lid=(s,b))
     o=.55+.55*at;m=H+V(0,-.135,-.045);orb(tuple(m),.082*(o+.35),mt((.95,.42,.48),(1.,.58,.60),5.,.15,coat=1.),(1,.55,1));orb(tuple(m+V(0,-.028,0)),.055*(o+.35),mt((.14,.01,.03),rough=.2),(1,.5,1));T_=mt((1.,.97,.86),rough=.15,coat=1.)
     for i in range(7):a=i/7*2*pi+.3;q=m+V(cos(a),-.55,sin(a))*.055*(o+.35)*V(1,.8,1);limb('th',np.array([q,q+V(-cos(a)*.030,-.030,-sin(a)*.030)*(o+.2)]),[.014,.002],T_,8)
-def bigeyes(f,fn,r0,dz):
-    """the two great ones keep their shape, and get eyes you can see from across the field"""
-    fn(f)
-CR.JOB.update(crab=(crab,12,1.16,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
+bell0=CR.boss
+def boss(f):
+    """a hermit crab that has made its home in one of the ten bells"""
+    bell0(12);piv=bpy.data.objects['bellroot'];from gland import paint_up;paint_up([m for m in bpy.data.materials if m.name.startswith(('bellm','iron'))],1.9,1.4,.24,.8)
+    for m in bpy.data.materials:m['up']=1
+    if f==12:return
+    ph,at,w=ph_(f);k=.035*sin(ph)*w;piv.location=(0,.62,.34+.02*sin(ph*2)*w);piv.rotation_euler=(-.50+.10*at,k,k*.5);b0=set(bpy.data.objects);crab(f);R=link(bpy.data.objects.new('cb',None));bpy.context.view_layer.update()
+    for o in [o for o in bpy.data.objects if o not in b0 and o is not R and o.parent is None]:o.parent=R
+    R.scale=(2.15,)*3;R.location=(0,-.28-.10*at,.02)
+CR.JOB.update(boss=(boss,13,1.14,1.,(190,170,95,115)),crab=(crab,12,1.16,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
 if __name__=='__main__':      # python3 gbeasts.py OUT.png name:f ...
     from sprites import spin;N=sys.argv[2:];s=gstage(len(N),1,24,200,420)
     for i,n in enumerate(N):

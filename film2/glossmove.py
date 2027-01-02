@@ -1,5 +1,5 @@
 # the big-headed people, moving: every pose the old figures had, read off limb by limb and given to shorter, rounder limbs
-import sys;from gloss import *;import moves as MV,rig,captain as C
+import sys;from gloss import *;import moves as MV,rig,captain as C,gprops as GP
 J_=MV.J_;nz=MV.nz
 TH,SH,UA,FA=.175,.170,.165,.150      # thigh, shin, upper arm, forearm
 def chunk(r=1.7):
@@ -59,6 +59,10 @@ def figure(pose,look='boy'):
         if o.parent is None:o.parent=root
     return root,getattr(pose,'lift',0.)*.8
 SUN=(.55,.42,-.95)
+def bowkit(s,r):
+    g=s.bow;m=mt((.34,.145,.050),(.78,.42,.17),5.,.3,coat=.7);b=s.dr;a=np.linspace(-1,1,21);X=lambda y,z:g+V(0,-y,z);limb('bow',np.array([X(.03-(.15+.10*b)*x*x+.05*x**4,.46*x*(1-.06*b)) for x in a]),.030-.013*np.abs(a),m,12);e=(.03-(.15+.10*b)+.05,.46*(1-.06*b));nk=s.nock;tube('string',np.array([X(e[0],e[1]),nk if b>.05 else X(e[0],0),X(e[0],-e[1])]),.008,mt((1.,.95,.80),rough=.5));gd=GP.GOLD();[orb(tuple(X(e[0],t*e[1])),.026,gd,seg=12) for t in(-1,1)];tube('wr',np.array([X(.03,z) for z in lin(-.07,.07,8)]),.036,mt((.55,.05,.035),(.86,.13,.07),6.,.3,coat=.6))
+    if s.arrow:cylm('ar',nk,g+V(0,-.10,0),.012,mt((.90,.62,.32),rough=.4));cylm('tip',g+V(0,-.10,0),g+V(0,-.19,0),.028,GP.ST(),12,.001);orb(tuple(nk),.026,mt((.95,.20,.10),rough=.4),(.5,1.6,1.),10)
+MV.Bow.kit=bowkit
 def gstage(cols,rows,spp=24,ppu=65,pad=196,bounce=(.62,.44,.26)):
     """the same sun and sky as the new land"""
     from sprites import stage;s=stage(cols,rows,spp,ppu,pad,bounce)

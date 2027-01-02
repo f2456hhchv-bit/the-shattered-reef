@@ -1,5 +1,5 @@
 # trees and bushes made of fat glossy leaves
-from gloss import *;import wild as WI
+from gloss import *;import wild as WI,gprops as GP
 def leafm(a,b,nm='lf'):
     m=NT(nm);g=m.n('NewGeometry').outputs['Random Per Island'];m.set(Base_Color=m.mix(g,a,b),Roughness=.24,Coat_Weight=.65,Subsurface_Weight=.22,Subsurface_Scale=.04);return m
 def ball(L,c,r,n,size,rg,flat=.9,hang=.75,w=.42,cut=-.55):
@@ -87,3 +87,4 @@ for k,c in(('gstorm',(.10,.45,1.)),('gfire',(1.,.26,.02)),('glight',(1.,.80,.25)
 
 for i,(s,sd) in enumerate(((1.12,4),(1.28,9))):T[f'yew{i}']=lambda s=s,sd=sd:yew_(s,sd)
 for n in(0,1):T[f'holly{n}']=lambda n=n:herb(n,'holly');T[f'myrtle{n}']=lambda n=n:herb(n,'myrtle');T[f'kelp{n}']=lambda n=n:weed(n)
+T.update(GP.T)
