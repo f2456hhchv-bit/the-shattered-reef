@@ -4,7 +4,7 @@ try:
     import scenes;SHOTS.update(scenes.SHOTS)
 except ModuleNotFoundError:pass
 import importlib.util
-for m_ in('crew','close'):
+for m_ in('crew','close','gfilm'):
     if importlib.util.find_spec(m_):SHOTS.update(__import__(m_).SHOTS)
 name,out,k0,k1,rate,w,spp=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:8]);os.makedirs(out,exist_ok=True)
 def snap(p):
