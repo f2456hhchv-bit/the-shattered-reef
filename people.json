@@ -1,62 +1,50 @@
 [
  {
-  "n": "sunh-welcome",
-  "c": "gsunhomes.py one ../out/sun_homes welcome"
+  "n": "dz0",
+  "c": "gdaisy.py ../out/daisy 0 1"
  },
  {
-  "n": "sunh-sallows",
-  "c": "gsunhomes.py one ../out/sun_homes sallows"
+  "n": "dz1",
+  "c": "gdaisy.py ../out/daisy 2 3"
  },
  {
-  "n": "sunh-bandstand",
-  "c": "gsunhomes.py one ../out/sun_homes bandstand"
+  "n": "dz2",
+  "c": "gdaisy.py ../out/daisy 4 5"
  },
  {
-  "n": "sunh-pinkhouse",
-  "c": "gsunhomes.py one ../out/sun_homes pinkhouse"
+  "n": "dz3",
+  "c": "gdaisy.py ../out/daisy 6 7"
  },
  {
-  "n": "sunh-minthouse",
-  "c": "gsunhomes.py one ../out/sun_homes minthouse"
+  "n": "dz4",
+  "c": "gdaisy.py ../out/daisy 8 9"
  },
  {
-  "n": "sunh-pargeters",
-  "c": "gsunhomes.py one ../out/sun_homes pargeters"
+  "n": "dz5",
+  "c": "gdaisy.py ../out/daisy 10 11"
  },
  {
-  "n": "sunh-church",
-  "c": "gsunhomes.py one ../out/sun_homes church"
+  "n": "dz6",
+  "c": "gdaisy.py ../out/daisy 12 13"
  },
  {
-  "n": "sunh-farmhouse",
-  "c": "gsunhomes.py one ../out/sun_homes farmhouse"
+  "n": "dz7",
+  "c": "gdaisy.py ../out/daisy 14 15"
  },
  {
-  "n": "sunh-barn",
-  "c": "gsunhomes.py one ../out/sun_homes barn"
+  "n": "dz8",
+  "c": "gdaisy.py ../out/daisy 16 17"
  },
  {
-  "n": "sunh-pumphouse",
-  "c": "gsunhomes.py one ../out/sun_homes pumphouse"
+  "n": "dz9",
+  "c": "gdaisy.py ../out/daisy 18 19"
  },
  {
-  "n": "sunh-limeworks",
-  "c": "gsunhomes.py one ../out/sun_homes limeworks"
+  "n": "dz10",
+  "c": "gdaisy.py ../out/daisy 20 21"
  },
  {
-  "n": "sunh-seaview",
-  "c": "gsunhomes.py one ../out/sun_homes seaview"
- },
- {
-  "n": "sunh-hall",
-  "c": "gsunhomes.py one ../out/sun_homes hall"
- },
- {
-  "n": "sunh-backhouse",
-  "c": "gsunhomes.py one ../out/sun_homes backhouse"
- },
- {
-  "n": "sunh-huts",
-  "c": "gsunhomes.py one ../out/sun_homes huts"
+  "n": "dz11",
+  "c": "gdaisy.py ../out/daisy 22"
  }
 ]
