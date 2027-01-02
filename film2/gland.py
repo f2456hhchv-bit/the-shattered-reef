@@ -33,7 +33,7 @@ def gbuild(S,X0,Y0,W,H,res=.034):
     if not hasattr(S,'inl'):S.inl=inland(S)
     I_=S.inl[S_];k=(4/VY,4/PX);S.YD=GF((EDT(I_,sampling=k)-EDT(~I_,sampling=k)) if I_.any() else np.full(I_.shape,-9.),.8);Lc=np.where(I_,2.,S.L);S.S=GF(Lc,3.5)
     ys=(-(Y0+H)/VY-4.2,-Y0/VY+1.2);x=np.arange(math.floor((X0/PX-.8)/res),math.ceil(((X0+W)/PX+.8)/res)+1)*res;y=np.arange(math.floor(ys[0]/res),math.ceil(ys[1]/res)+1)*res;X,Y=np.meshgrid(x,y,indexing='ij');fi=lambda A:(lambda a,b:MC(A,[(a-x[0])/(x[1]-x[0]),(b-y[0])/(y[1]-y[0])],order=1,mode='nearest'))
-    lo=fast(X,Y,.5,3,3);md=fast(X,Y,1.3,3,21);w1=fast(X,Y,.15,2,31);w2=fast(X,Y,.15,2,47)
+    lo=fast(X,Y,.5,3,3);md=fast(X,Y,1.3,3,21);w1=.27*(np.sin(X*.52+1.5*np.sin(Y*.29+1.))+.55*np.sin(Y*.83+1.*np.sin(X*.43)))+.04*np.sin(X*1.5+Y*.9+1.4*np.sin(Y*.6));w2=.27*(np.sin(Y*.49+1.4*np.sin(X*.33+2.))+.55*np.sin(X*.77+1.1*np.sin(Y*.41+.5)))+.04*np.sin(Y*1.4-X*1.1+1.3*np.sin(X*.5))
     # how high. each step of the hill is a plate lying on the one below, rolled over at the lip
     V_=-Y;f=S.at(S.S,X,V_);sand=sig(S.at(S.sand,X,V_)+md*.10,.25,.6);e=np.where(sand>.3,0,1);dc=(f+.12+lo*.30);cl=-1.6+1.6*(1-(1-np.clip(dc/1.05,0,1))**2.6)**.5;bch=-1.5+1.5*sig(f,-.5,1.4);h=cl*(1-sand)+bch*sand;lev=np.zeros(X.shape);lip=np.clip(dc,0,9)
     for L in(1,2,3):
