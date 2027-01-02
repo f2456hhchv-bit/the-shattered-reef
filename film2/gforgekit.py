@@ -1,6 +1,7 @@
 # things to carry, in the icon studio: weapons, bottles, fish and relics, each drawn by hand, in a few sets of colours
 import sys,os,time;_a=sys.argv;sys.argv=['x','x'];_s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'gicons.py')).read();exec(compile(_s[:_s.index("look=A[0]=='look'")],'gicons','exec'));sys.argv=_a
 from gloss import orb,cap,ell,clay,shiny;from gbeasts import limb as rl
+import icons3d_c as I_C
 toy=lambda a,b,sc=5.,r=.18,e=0.:mt(a,b,sc,r,coat=1.,emit=e)
 GD=lambda:toy((.88,.47,.035),(1.,.74,.12),4.,.15);nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 def R2(deg):c,s=math.cos(math.radians(deg)),math.sin(math.radians(deg));return lambda P:(lambda P:np.stack([P[...,0]*c+P[...,2]*s,P[...,1],-P[...,0]*s+P[...,2]*c],-1))(np.asarray(P,float))
