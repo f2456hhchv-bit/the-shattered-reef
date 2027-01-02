@@ -75,10 +75,22 @@ def gbuild(S,X0,Y0,W,H,res=.034):
     if len(R)>20:
         z=fz(R[:,0],R[:,1]);q=np.linspace(0,1,5)[None,:];L=.06+.09*R[:,3:4];C_=np.stack([R[:,0:1]+np.cos(R[:,4:5]*6.28)*L*.5*q**1.6,R[:,1:2]+np.sin(R[:,4:5]*6.28)*L*.5*q**1.6,z[:,None]-.01+L*q],-1);g=NT('tuft');hi=g.n('HairInfo');ra=fi(raw)(C_[:,0,0],C_[:,0,1]);tc=g.mix(hi.outputs['Random'],(.10,.24,.015),(.42,.60,.050));tc=g.mix(g.attr('raw'),tc,g.mix(hi.outputs['Random'],(.26,.015,.030),(.80,.12,.09)));g.set(Base_Color=tc,Roughness=.35,Coat_Weight=.3);so=strands('tuft',C_,.016,.004,g.m);so.data.attributes.new('raw','FLOAT','CURVE').data.foreach_set('value',ra.astype('f4'))
     S._fl=lambda a_,b_:fz(a_,b_);return S,fz,(x,y)
+def offdeck(S):
+    """no rock within its own width of a jetty or a bridge"""
+    R2=math.sqrt(.5)
+    def ok(t):
+        if t['t']!=7:return True
+        u,v=t['x']/PX,t['y']/VY;a,c=(u+v)*R2,(v-u)*R2
+        return all(math.hypot(max(abs(a-A)-ha,0),max(abs(c-C)-hc,0))>.55+1.25*t['p'][0]/100 for A,C,ha,hc in S.j['docks'])
+    S.j['list']=[t for t in S.j['list'] if ok(t)]
+def lifted(*a):
+    b=set(bpy.data.objects);decks(*a)
+    for o in bpy.data.objects:
+        if o not in b:o.location[2]+=.14
 def gdraw(name,X0,Y0,W,H,spp,out,z=2,things=True,lay=False):
-    t0=time.time();S=Land(name);S.j['list']=[dict(t,p=[t['p'][0]*(1.35+.9*float(hsh(t['x'],t['y'],8)))]+t['p'][1:]) if t['t']==7 else t for t in S.j['list'] if t['t']!=7 or hsh(t['x'],t['y'],7)<.26];S.trees=json.load(open('/home/claude/reef/maker/'+('' if name=='little' else 'big/')+'island.json' if os.path.exists('/home/claude/reef/maker/island.json') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'land3d',name+'_ents.json')))['ents'];s=view(int(W*z),int(H*z),PX*z,((X0+W/2)/PX,-(Y0+H/2)/VY,0),spp,True);light(s,3.55,(1.,.86,.62),(.42,.60,1.),.44);o=bpy.data.objects['s'];o.rotation_euler=Vector(SUN).to_track_quat('-Z','Y').to_euler();o.data.angle=.10;s.view_settings.view_transform='Standard';s.view_settings.look='None';s.view_settings.exposure=0;s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG'
+    t0=time.time();S=Land(name);S.j['list']=[dict(t,p=[t['p'][0]*(1.35+.9*float(hsh(t['x'],t['y'],8)))]+t['p'][1:]) if t['t']==7 else t for t in S.j['list'] if t['t']!=7 or hsh(t['x'],t['y'],7)<.26];offdeck(S);S.trees=json.load(open('/home/claude/reef/maker/'+('' if name=='little' else 'big/')+'island.json' if os.path.exists('/home/claude/reef/maker/island.json') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'land3d',name+'_ents.json')))['ents'];s=view(int(W*z),int(H*z),PX*z,((X0+W/2)/PX,-(Y0+H/2)/VY,0),spp,True);light(s,3.55,(1.,.86,.62),(.42,.60,1.),.44);o=bpy.data.objects['s'];o.rotation_euler=Vector(SUN).to_track_quat('-Z','Y').to_euler();o.data.angle=.10;s.view_settings.view_transform='Standard';s.view_settings.look='None';s.view_settings.exposure=0;s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG'
     S,fz,(x,y)=gbuild(S,X0,Y0,W,H,.034 if z>=1 else .075);print('land',round(time.time()-t0,1),flush=True)
-    if things:had=set(bpy.data.materials);decks(S,X0,Y0,W,H);put(S,X0,Y0,W,H,fz);paint_up(set(bpy.data.materials)-had,2.7,1.42,.32,.6)
+    if things:had=set(bpy.data.materials);lifted(S,X0,Y0,W,H);put(S,X0,Y0,W,H,fz);paint_up(set(bpy.data.materials)-had,2.7,1.42,.32,.6)
     hx=np.linspace(x[0]-9,x[-1]+9,150);hy=np.linspace(y[0]-9,y[-1]+9,220);A,B=np.meshgrid(hx,hy,indexing='ij');sd=np.clip(S.at(S.sand,A,-B)*3-.6,0,1)*(S.at(S.S,A,-B)<.55);zz=SEA+(SEA*-1-.045)*GF(sd,1.)*(S.at(S.S,A,-B)<.9);h=bpy.data.materials.new('hold');h.use_nodes=True;nt=h.node_tree;nt.nodes.clear();o_=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0],o_.inputs[0]);sea=grid('sea',np.stack([A,B,zz],-1),h);sea.visible_shadow=False;sea.visible_diffuse=False;sea.visible_glossy=False
     if lay:      # what stands in front of whom
         bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();sc=bpy.context.scene;d=Vector((0,math.cos(PITCH),-math.sin(PITCH)));bm=np.zeros((H,W),'u2')
