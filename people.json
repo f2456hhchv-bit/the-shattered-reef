@@ -1,78 +1,74 @@
 [
  {
-  "n": "u00-act2",
-  "c": "herostrips.py ../out/hs3 a2.0 a2.1 a2.2 a2.3 a2.4"
+  "n": "b00",
+  "c": "glossstrips.py boy ../out/gboy h0 h18 a0.0 a1.8 a3.6 a5.4 a7.2"
  },
  {
-  "n": "u01-act2",
-  "c": "herostrips.py ../out/hs3 a2.5 a2.6 a2.7 a2.8 a2.9"
+  "n": "b01",
+  "c": "glossstrips.py boy ../out/gboy h1 h19 a0.1 a1.9 a3.7 a5.5 a7.3"
  },
  {
-  "n": "u02-act3",
-  "c": "herostrips.py ../out/hs3 a3.0 a3.1 a3.2 a3.3 a3.4"
+  "n": "b02",
+  "c": "glossstrips.py boy ../out/gboy h2 h20 a0.2 a2.0 a3.8 a5.6 a7.4"
  },
  {
-  "n": "u03-act3",
-  "c": "herostrips.py ../out/hs3 a3.5 a3.6 a3.7 a3.8 a3.9"
+  "n": "b03",
+  "c": "glossstrips.py boy ../out/gboy h3 h21 a0.3 a2.1 a3.9 a5.7 a7.5"
  },
  {
-  "n": "u04-act6",
-  "c": "herostrips.py ../out/hs3 a6.0 a6.1 a6.2 a6.3 a6.4"
+  "n": "b04",
+  "c": "glossstrips.py boy ../out/gboy h4 h22 a0.4 a2.2 a4.0 a5.8 a7.6"
  },
  {
-  "n": "u05-act6",
-  "c": "herostrips.py ../out/hs3 a6.5 a6.6 a6.7 a6.8 a6.9"
+  "n": "b05",
+  "c": "glossstrips.py boy ../out/gboy h5 h23 a0.5 a2.3 a4.1 a5.9 a7.7"
  },
  {
-  "n": "u06-drowned",
-  "c": "folk.py drowned ../out/fk 0 1 2 3 4 5 6 7 8"
+  "n": "b06",
+  "c": "glossstrips.py boy ../out/gboy h6 h24 a0.6 a2.4 a4.2 a6.0 a7.8"
  },
  {
-  "n": "u07-drowned",
-  "c": "folk.py drowned ../out/fk 9 10 11 12 13 14 15 16 17"
+  "n": "b07",
+  "c": "glossstrips.py boy ../out/gboy h7 h25 a0.7 a2.5 a4.3 a6.1 a7.9"
  },
  {
-  "n": "u08-drowned",
-  "c": "folk.py drowned ../out/fk 18 19 20 21 22 23 24 25"
+  "n": "b08",
+  "c": "glossstrips.py boy ../out/gboy h8 h26 a0.8 a2.6 a4.4 a6.2 a8.0"
  },
  {
-  "n": "u09-guard",
-  "c": "bigfolk.py guard ../out/fk 0 1 2 3 4 5 6 7 8"
+  "n": "b09",
+  "c": "glossstrips.py boy ../out/gboy h9 h27 a0.9 a2.7 a4.5 a6.3 a8.1"
  },
  {
-  "n": "u10-guard",
-  "c": "bigfolk.py guard ../out/fk 9 10 11 12 13 14 15 16 17"
+  "n": "b10",
+  "c": "glossstrips.py boy ../out/gboy h10 h28 a1.0 a2.8 a4.6 a6.4 a8.2"
  },
  {
-  "n": "u11-guard",
-  "c": "bigfolk.py guard ../out/fk 18 19 20 21 22 23 24 25"
+  "n": "b11",
+  "c": "glossstrips.py boy ../out/gboy h11 h29 a1.1 a2.9 a4.7 a6.5 a8.3"
  },
  {
-  "n": "u12-loveday",
-  "c": "bigfolk.py sprites ../out/fk loveday"
+  "n": "b12",
+  "c": "glossstrips.py boy ../out/gboy h12 h30 a1.2 a3.0 a4.8 a6.6 a8.4"
  },
  {
-  "n": "u13-broad1",
-  "c": "bigfolk.py sprites ../out/fk broad1"
+  "n": "b13",
+  "c": "glossstrips.py boy ../out/gboy h13 h31 a1.3 a3.1 a4.9 a6.7 a8.5"
  },
  {
-  "n": "u14-broad2",
-  "c": "bigfolk.py sprites ../out/fk broad2"
+  "n": "b14",
+  "c": "glossstrips.py boy ../out/gboy h14 h32 a1.4 a3.2 a5.0 a6.8 a8.6"
  },
  {
-  "n": "u15-wick",
-  "c": "bigfolk.py sprites ../out/fk wick"
+  "n": "b15",
+  "c": "glossstrips.py boy ../out/gboy h15 h33 a1.5 a3.3 a5.1 a6.9 a8.7"
  },
  {
-  "n": "u16-nan",
-  "c": "folk.py sprites ../out/fk nan"
+  "n": "b16",
+  "c": "glossstrips.py boy ../out/gboy h16 h34 a1.6 a3.4 a5.2 a7.0 a8.8"
  },
  {
-  "n": "u17-tuppence",
-  "c": "folk.py sprites ../out/fk tuppence"
- },
- {
-  "n": "u18-faces",
-  "c": "bigfolk.py faces ../out/ff loveday"
+  "n": "b17",
+  "c": "glossstrips.py boy ../out/gboy h17 h35 a1.7 a3.5 a5.3 a7.1 a8.9"
  }
 ]
