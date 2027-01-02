@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 18
+      max-parallel: 1   # one machine, so films and land get the rest. 18 when nothing else is drawing
       matrix: {j: "${{ fromJson(needs.plan.outputs.list) }}"}
     name: ${{ matrix.j.k }} from ${{ matrix.j.a }}
     steps:
@@ -46,4 +46,4 @@ jobs:
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           git clone -q --depth 1 -b film-out "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" film
-          mkdir -p film/forge && cp new/* film/forge/ && cd film && git add -A && git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR@users.noreply.github.com" commit -qm "Add new art" && git push -q origin film-out
+          mkdir -p film/forge && cp new/* film/forge/ && cd film && git add -A && git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR@users.noreply.github.com" commit -qm "Add new art" && { git push -q origin film-out || { git pull -q --rebase origin film-out && git push -q origin film-out; }; }
