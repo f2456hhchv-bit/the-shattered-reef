@@ -62,7 +62,7 @@ def leech(f):
 def bigeyes(f,fn,r0,dz):
     """the two great ones keep their shape, and get eyes you can see from across the field"""
     fn(f)
-CR.JOB.update(crab=(crab,12,1.28,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
+CR.JOB.update(crab=(crab,12,1.16,1.,(76,60,38,40)),goose=(goose,12,1.24,1.,(72,68,36,50)),moth=(moth,12,1.25,1.,(96,92,48,70)),leech=(leech,12,1.42,1.,(84,76,42,54)))
 if __name__=='__main__':      # python3 gbeasts.py OUT.png name:f ...
     from sprites import spin;N=sys.argv[2:];s=gstage(len(N),1,24,200,420)
     for i,n in enumerate(N):

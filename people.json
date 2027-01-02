@@ -1,7 +1,7 @@
 [
  {
   "n": "crab0",
-  "c": "gcreat.py creatures ../out/gcb crab:0,2,4,6,8,10"
+  "c": "gcreat.py creatures ../out/gcb crab:0,2,4,6,8,10 "
  },
  {
   "n": "crab1",
