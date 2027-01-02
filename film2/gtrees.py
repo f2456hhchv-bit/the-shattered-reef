@@ -75,6 +75,34 @@ def weed(n):
         for u in lin(0,1,14):c=d*(.05+.20*u+.06*sin(u*6+i))+V(0,0,h*sin(u*1.75));X.append([c+e*v*.058*sin(min(1,u*.9+.12)*2.95)+V(0,0,.012*sin(u*19)*abs(v)) for v in(-1,-.5,0,.5,1)])
         grid('fr',np.array(X),m,False,1,.014);[orb(tuple(np.array(X[k][2])+d*.02),.026,o,seg=12) for k in(6,10)]
     return 1.25
+def willow(s,sd):
+    """long gold-green hair hanging to the ground"""
+    r=np.random.default_rng(sd);trunk([(0,0,-.05),(.10*s,0,.55*s),(-.04*s,0,1.15*s),(0,0,1.70*s)],.20*s,.10*s);roots(s*.9,.20,mt((.16,.075,.032),(.42,.23,.115),6.,.4,coat=.35));C=[((0,0,1.95),.50),((.45,-.05,1.78),.36),((-.45,.03,1.80),.36),((.05,-.42,1.74),.34),((0,.40,1.80),.34)];L=K.Lot(1);M=leafm((.20,.38,.030),(.50,.66,.070)).m
+    for c,q in C:c=tuple(np.array(c)*s);orb(c,q*.9*s,mt((.10,.19,.012),rough=.8),(1,1,.72));ball(L,c,q*s,int(300*(q/.4)**2),.17*s,r,.72,.8,.36,.05)
+    for i in range(46):      # the curtains
+        a=i/46*2*pi+r.normal(0,.05);R=(.74+.16*r.random())*s;x,y=cos(a)*R,sin(a)*R*.95;z1=(1.72-.20*r.random())*s;z0=(.30+.45*r.random())*s;n=9
+        for j in range(n):
+            u=j/(n-1);p=V(x*(1+.10*sin(u*2.6)),y*(1+.10*sin(u*2.6)),z1+(z0-z1)*u);l=.21*s*(1-.35*u);d=V(cos(a)*.25,sin(a)*.25,-1.);d/=np.linalg.norm(d);e=V(-sin(a),cos(a),0);nn=V(cos(a),sin(a),.2);L.grid(np.array([[p+d*l*v+e*w*l*.36*sin(min(1,v+.05)*pi)+nn*(.03*(1-abs(w))+.02*(j%2)) for w in(-1,0,1)] for v in lin(0,1,5)]))
+    L.done('lf',M,0,True);return 1.
+def thorn(s,sd):
+    """blackthorn: black twisted limbs, white blossom, and blue sloes"""
+    r=np.random.default_rng(sd);b=mt((.035,.020,.030),(.14,.075,.095),6.,.32,coat=.6);E=[]
+    for j in range(5):
+        a=j*1.257+r.normal(0,.2);P=smooth([(cos(a)*.05,sin(a)*.05,-.05),(cos(a)*.20*s,sin(a)*.20*s,.50*s),(cos(a+.5)*.52*s,sin(a+.5)*.50*s,.92*s),(cos(a+.3)*.66*s,sin(a+.3)*.62*s,1.28*s)],16);limb('b',P,lin(.095*s,.030*s,16),b,12);E+=[P[-1],P[11]]
+        for k in(5,8,10,12,14):q=r.uniform(0,6.28);d=V(cos(q),sin(q),.5);limb('th',np.array([P[k],P[k]+d*.15*s]),[.030*s,.003],b,8)
+    L=K.Lot(1)
+    for p in E+[V(0,0,1.25*s)]:q=.27*s;orb(tuple(p),q*.8,mt((.05,.10,.05),rough=.8),(1,1,.8));ball(L,tuple(p),q,110,.12*s,r,.85,.6,.42,-.4)
+    L.done('lf',leafm((.05,.17,.07),(.16,.36,.14)).m,0,True);w=mt((.96,.92,.94),(1.,.98,1.),4.,.3,coat=.6);y=mt((1.,.75,.15),rough=.3);k=mt((.03,.05,.20),(.10,.14,.42),5.,.15,coat=1.)
+    for i in range(44):
+        p=E[r.integers(len(E))] if i%5 else V(0,0,1.25*s);a=-pi/2+r.normal(0,1.2);e=r.uniform(0,1.3);p=p+V(cos(a)*cos(e),sin(a)*cos(e),sin(e)*.85)*.30*s
+        if i%3:[orb(tuple(p+V(cos(t)*.036,0,sin(t)*.036)*s),.027*s,w,(1,.5,1),10) for t in lin(0,2*pi,6)[:-1]];orb(tuple(p+V(0,-.020*s,0)),.016*s,y,seg=8)
+        else:orb(tuple(p),.048*s,k,seg=12)
+    return 1.
+def ironwood(s,sd):
+    """tall, straight, blue-black, with copper leaves"""
+    r=np.random.default_rng(sd);m=mt((.07,.10,.16),(.24,.31,.42),6.,.22,coat=.9,st=(5,5,.7),bump=.03);trunk([(0,0,-.05),(.02*s,0,1.2*s),(0,0,2.5*s)],.19*s,.10*s,(.07,.10,.16),(.24,.31,.42),.22);roots(s,.20,m);L=K.Lot(1)
+    for c,q in(((0,0,2.72),.44),((.42,-.06,2.34),.33),((-.42,.04,2.30),.33),((.02,-.36,2.16),.30),((.0,.34,2.30),.30),((.30,-.10,1.72),.24),((-.30,-.06,1.62),.22)):c=tuple(np.array(c)*s);q*=s;orb(c,q*.88,mt((.14,.045,.012),rough=.8),(1,1,.82));ball(L,c,q,int(330*(q/.4/s)**2),.155*s,r,.82,.8,.40,-.55)
+    L.done('lf',leafm((.46,.13,.030),(.88,.36,.085)).m,0,True);return 1.
 T={}
 for i,(s,sd) in enumerate(((1.,3),(1.22,11),(.88,23))):T[f'pine{i}']=lambda s=s,sd=sd:pine(s,sd)
 for i,(s,sd) in enumerate(((1.,3),(1.14,8))):T[f'oak{i}']=lambda s=s,sd=sd:oak(s,sd);T[f'birch{i}']=lambda s=s,sd=sd:birch(s,sd+2);T[f'bush{i}']=lambda s=s,sd=sd:bush_(s*1.25,sd);T[f'bush{i}x']=lambda s=s,sd=sd:bush_(s*1.25,sd,False);T[f'stone{i}']=lambda s=s,sd=sd:pebble(s,sd)
@@ -88,3 +116,4 @@ for k,c in(('gstorm',(.10,.45,1.)),('gfire',(1.,.26,.02)),('glight',(1.,.80,.25)
 for i,(s,sd) in enumerate(((1.12,4),(1.28,9))):T[f'yew{i}']=lambda s=s,sd=sd:yew_(s,sd)
 for n in(0,1):T[f'holly{n}']=lambda n=n:herb(n,'holly');T[f'myrtle{n}']=lambda n=n:herb(n,'myrtle');T[f'kelp{n}']=lambda n=n:weed(n)
 T.update(GP.T)
+for i,(s,sd) in enumerate(((1.,5),(1.16,9))):T[f'willow{i}']=lambda s=s,sd=sd:willow(s,sd);T[f'thorn{i}']=lambda s=s,sd=sd:thorn(s*1.05,sd);T[f'ironw{i}']=lambda s=s,sd=sd:ironwood(s*.95,sd)

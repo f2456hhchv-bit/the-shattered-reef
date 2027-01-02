@@ -1,18 +1,34 @@
 [
  {
-  "n": "act0",
-  "c": "glossstrips.py boy ../out/gboy2 a5.0 a5.4 a5.8 a8.2 a8.6"
+  "n": "run0",
+  "c": "glossstrips.py boy ../out/gboy3 h0 h8 h20 h28"
  },
  {
-  "n": "act1",
-  "c": "glossstrips.py boy ../out/gboy2 a5.1 a5.5 a5.9 a8.3 a8.7"
+  "n": "run1",
+  "c": "glossstrips.py boy ../out/gboy3 h1 h9 h21 h29"
  },
  {
-  "n": "act2",
-  "c": "glossstrips.py boy ../out/gboy2 a5.2 a5.6 a8.0 a8.4 a8.8"
+  "n": "run2",
+  "c": "glossstrips.py boy ../out/gboy3 h2 h10 h22 h30"
  },
  {
-  "n": "act3",
-  "c": "glossstrips.py boy ../out/gboy2 a5.3 a5.7 a8.1 a8.5 a8.9"
+  "n": "run3",
+  "c": "glossstrips.py boy ../out/gboy3 h3 h11 h23 h31"
+ },
+ {
+  "n": "run4",
+  "c": "glossstrips.py boy ../out/gboy3 h4 h12 h24 h32"
+ },
+ {
+  "n": "run5",
+  "c": "glossstrips.py boy ../out/gboy3 h5 h13 h25 h33"
+ },
+ {
+  "n": "run6",
+  "c": "glossstrips.py boy ../out/gboy3 h6 h14 h26 h34"
+ },
+ {
+  "n": "run7",
+  "c": "glossstrips.py boy ../out/gboy3 h7 h15 h27 h35"
  }
 ]

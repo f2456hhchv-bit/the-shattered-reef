@@ -1,5 +1,5 @@
 # the big-headed people, moving: every pose the old figures had, read off limb by limb and given to shorter, rounder limbs
-import sys;from gloss import *;import moves as MV,rig,captain as C,gprops as GP
+import sys,functools;from gloss import *;import moves as MV,rig,captain as C,gprops as GP
 J_=MV.J_;nz=MV.nz
 TH,SH,UA,FA=.175,.170,.165,.150      # thigh, shin, upper arm, forearm
 def chunk(r=1.7):
@@ -10,6 +10,28 @@ def chunk(r=1.7):
 def ik(S,T_,a,b,pole):
     d=T_-S;D=np.linalg.norm(d);d=d/D;D=min(D,(a+b)*.995);c=(a*a+D*D-b*b)/(2*a*D);pl=pole-S;pl=pl-d*(pl@d);pl=pl/(np.linalg.norm(pl)+1e-9);return S+d*a*c+pl*a*math.sqrt(max(0,1-c*c)),S+d*D
 LOOKS=dict(boy=dict(vest=(.46,.045,.028),trou=(.075,.130,.235),sash=(.62,.040,.030),skin=SKIN,head=boyhead),axolotl=dict(vest=(.060,.125,.255),trou=(.085,.115,.165),sash=(.60,.035,.035),skin=Pk,head=axohead,strap=True),octopus=dict(vest=(.030,.130,.115),trou=(.065,.060,.065),sash=(.24,.050,.030),skin=O,head=octohead,long=1))
+STRIDE=dict(run=1.55,walk=1.32)
+def legs_(pose):
+    q=rig.Rig.__new__(rig.Rig);q.__dict__.update(C.R0.__dict__);q.L={};pose(q,0.);q.solve();at=lambda b:J_(q,b);Rp=q.G['spine05'][0];o={}
+    for sd in 'LR':g=1 if sd=='L' else -1;h,k,a=at('upperleg01.'+sd),at('lowerleg01.'+sd),at('foot.'+sd);H_=Rp@V(g*.085,0,-.02);o[sd]=[H_,H_+nz(k-h)*TH+nz(a-k)*SH,q.G['foot.'+sd][0]]
+    return o
+@functools.lru_cache(None)
+def cycle(kind):
+    """the recorded steps, refitted to short legs: longer strides, feet that stay on the ground while they're down, and a body that rises and falls smoothly"""
+    from scipy.ndimage import gaussian_filter1d as gf;chunk();F=[legs_((MV.run if kind=='run' else MV.walk)(k/16)) for k in range(16)];kx=STRIDE[kind];LL=(TH+SH)*.995;A={};Hh={};RF={};lo={}
+    for sd in 'LR':
+        Hh[sd]=np.array([f[sd][0] for f in F]);a=np.array([f[sd][1] for f in F]);a[:,1]=Hh[sd][:,1].mean()+(a[:,1]-Hh[sd][:,1].mean())*kx;A[sd]=gf(a,.6,axis=0,mode='wrap');RF[sd]=[f[sd][2] for f in F];lo[sd]=np.array([min((A[sd][i]+RF[sd][i]@V(0,y,-.085))[2] for y in(-.17,.05)) for i in range(16)])
+    need=-np.minimum(lo['L'],lo['R']);sm=gf(need,2.,mode='wrap');bz=sm.mean()+(sm-sm.mean())*.75-(.012 if kind=='run' else .008);out=[]
+    for i in range(16):
+        L={}
+        for sd in 'LR':
+            f=lo[sd][i]+bz[i];down=-lo[sd][i]>need[i]-.035;a=A[sd][i].copy();h=Hh[sd][i]
+            if f<0 or down and f<.05:a[2]-=f
+            d=a-h;n=np.linalg.norm(d)
+            if n>LL:a=h+d*LL/n
+            Kn,An=ik(h,a,TH,SH,h+V(0,-2.,-.2));L[sd]=(h,Kn,An,RF[sd][i])
+        out.append((L,bz[i]))
+    return out
 def figure(pose,look='boy'):
     """returns the root and how far to lift it, as hero.hero does"""
     K_=LOOKS[look];skin=K_['skin'];chunk();before=set(bpy.data.objects);q=rig.Rig.__new__(rig.Rig);q.__dict__.update(C.R0.__dict__);q.L={};pose(q,0.);q.solve();at=lambda b:J_(q,b)
@@ -19,6 +41,7 @@ def figure(pose,look='boy'):
         g=1 if sd=='L' else -1;h,k,a=at('upperleg01.'+sd),at('lowerleg01.'+sd),at('foot.'+sd);t=at('toe1-1.'+sd);H_=Rp@V(g*.085,0,-.02);Kn=H_+nz(k-h)*TH;An=Kn+nz(a-k)*SH;ft=nz(t-a);f0=nz(q.h['toe1-1.'+sd]-q.h['foot.'+sd]);RF=q.G['foot.'+sd][0];L[sd]=(H_,Kn,An,RF)
         lo[sd]=min((An+RF@V(0,y,-.085))[2] for y in(-.17,.05))
     base=V(0,0,-min(lo.values()));S_={};A_={}
+    if getattr(pose,'cyc',None):c_=cycle(pose.cyc[0])[pose.cyc[1]];L=c_[0];base=V(0,0,c_[1]);pose.lift=0.
     for sd in 'LR':
         g=1 if sd=='L' else -1;s0,e0,w0=at('upperarm01.'+sd),at('lowerarm01.'+sd),at('wrist.'+sd);Sh=Rc@V(g*.172,0,.285);E=Sh+nz(e0-s0)*UA;W_=E+nz(w0-e0)*FA;S_[sd]=Sh;kn=q.at('wrist.'+sd,(q.h['finger2-1.'+sd]+q.h['finger5-1.'+sd])/2);A_[sd]=[Sh,E,W_,nz(kn-w0)]
     tool=None;TS=1.22
@@ -68,7 +91,8 @@ def gather(k):
     d=[0.,.45,.85,1.,1.,1.,.85,.5,.2,0.][k];g=[0,0,0,0,.5,1.,1.,.6,.2,0][k];l,r=MV.ST;V3=MV.V3;u=V3(-.14+.08*d,-.30-.22*d,.24-.98*d+.10*g)
     return MV.Pose((l[0]-1.25*d,l[1]+1.95*d,l[2]+.05*d),(r[0]-.55*d,r[1]+1.85*d,r[2]+.05*d),.04+.62*d,-.25*d,('free',u,(.1,-.4*(1-d)-.25,-1.*d+.6*(1-d)),(.4,-.9,.1),(.9,1.1,.8)),('free',V3(.20,-.26-.05*d,.14-.34*d),(.0,-.9,-.2),(-.4,-.6,.3),(.4,.5,.4)),(0.,.05+.10*d,0.),.3,None)
 _fr=MV.frames
-def frames_():o=_fr();o.update({('a',8,k):(lambda k=k:gather(k)) for k in range(10)});return o
+def _tag(p,k):p.cyc=k;return p
+def frames_():o=_fr();[o.update({('h',k+b):(lambda k=k,f=o[('h',k+b)],n=n:_tag(f(),(n,k)))}) for n,b in(('run',0),('walk',20)) for k in range(16)];o.update({('a',9,k):(lambda k=k:gather(k)) for k in range(10)});return o
 MV.frames=frames_
 def gstage(cols,rows,spp=24,ppu=65,pad=196,bounce=(.62,.44,.26)):
     """the same sun and sky as the new land"""
