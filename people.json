@@ -1,70 +1,46 @@
 [
  {
-  "n": "c00",
-  "c": "gcast.py sprites ../out/gfk nan bassett"
+  "n": "w00",
+  "c": "gcreat.py wild ../out/gwl pine0 bush0x iron0x kelp0 tent gstorm1x coal0x glight0x willow1 silver1x sprout0"
  },
  {
-  "n": "c01",
-  "c": "gcast.py sprites ../out/gfk crump hollis"
+  "n": "w01",
+  "c": "gcreat.py wild ../out/gwl pine1 bush1 iron1 kelp1 crate gfire0 coal1 glight1 thorn0 nacre0 sprout1"
  },
  {
-  "n": "c02",
-  "c": "gcast.py sprites ../out/gfk pike tuppence"
+  "n": "w02",
+  "c": "gcreat.py wild ../out/gwl pine2 bush1x iron1x myrtle0 strong gfire0x coal1x glight1x thorn1 nacre0x moonw0"
  },
  {
-  "n": "c03",
-  "c": "gcast.py sprites ../out/gfk herdwick clinker"
+  "n": "w03",
+  "c": "gcreat.py wild ../out/gwl oak0 copper0 stone0 myrtle1 strongx gfire1 poppy0 gblood0 ironw0 nacre1 kingc0"
  },
  {
-  "n": "c04",
-  "c": "gcast.py sprites ../out/gfk dot hattersley"
+  "n": "w04",
+  "c": "gcreat.py wild ../out/gwl oak1 copper0x stone1 shroom0 barrel gfire1x poppy1 gblood0x ironw1 nacre1x nshade0"
  },
  {
-  "n": "f00",
-  "c": "gcast.py faces ../out/gff captain crump herdwick bassett tuppence hattersley"
+  "n": "w05",
+  "c": "gcreat.py wild ../out/gwl birch0 copper1 stump shroom1 gstorm0 yew0 bloodw0 gblood1 silver0 star0 buoy0"
  },
  {
-  "n": "f01",
-  "c": "gcast.py faces ../out/gff nan pike dot hollis clinker"
+  "n": "w06",
+  "c": "gcreat.py wild ../out/gwl birch1 copper1x chest holly0 gstorm0x yew1 bloodw1 gblood1x silver0x star0x"
  },
  {
-  "n": "dw0",
-  "c": "gcast.py walker ../out/gfk drowned 0 5 10 15 20 25"
+  "n": "w07",
+  "c": "gcreat.py wild ../out/gwl bush0 iron0 chestx holly1 gstorm1 coal0 glight0 willow0 silver1 bed0"
  },
  {
-  "n": "dw1",
-  "c": "gcast.py walker ../out/gfk drowned 1 6 11 16 21"
+  "n": "crab",
+  "c": "gcreat.py creatures ../out/gcr crab"
  },
  {
-  "n": "dw2",
-  "c": "gcast.py walker ../out/gfk drowned 2 7 12 17 22"
+  "n": "goose",
+  "c": "gcreat.py creatures ../out/gcr goose"
  },
  {
-  "n": "dw3",
-  "c": "gcast.py walker ../out/gfk drowned 3 8 13 18 23"
- },
- {
-  "n": "dw4",
-  "c": "gcast.py walker ../out/gfk drowned 4 9 14 19 24"
- },
- {
-  "n": "gw0",
-  "c": "gcast.py walker ../out/gfk guard 0 5 10 15 20 25"
- },
- {
-  "n": "gw1",
-  "c": "gcast.py walker ../out/gfk guard 1 6 11 16 21"
- },
- {
-  "n": "gw2",
-  "c": "gcast.py walker ../out/gfk guard 2 7 12 17 22"
- },
- {
-  "n": "gw3",
-  "c": "gcast.py walker ../out/gfk guard 3 8 13 18 23"
- },
- {
-  "n": "gw4",
-  "c": "gcast.py walker ../out/gfk guard 4 9 14 19 24"
+  "n": "boss",
+  "c": "gcreat.py creatures ../out/gcr boss"
  }
 ]

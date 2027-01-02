@@ -1,6 +1,6 @@
 import sys,os,time;A=sys.argv[1:];sys.argv=['x'];import icons3d as I
 import builtins
-for m in('icons3d_b','icons3d_c','icons3d_d'):
+for m in('icons3d_b','icons3d_c','icons3d_d','icons3d_e','icons3d_f'):
     if os.path.exists(m+'.py'):__import__(m)
 from icons3d import *;import traceback
 out=A[0] if A[0]!='look' else 'icl';os.makedirs(out,exist_ok=True);N=A[1:] or list(J)
