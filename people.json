@@ -1,42 +1,18 @@
 [
  {
-  "n": "ic0",
-  "c": "gicons.py ../out/gic axe pistol copper cmackerel bag rope candle boat ssword poppy oyster crabmeat geode hook mendst gpin sdust cmoonf sberry"
+  "n": "rk0",
+  "c": "gcreat.py wild ../out/gwr copper0 iron0 coal0 silver0 nacre0 gstorm0 gfire0 glight0 gblood0 stone0"
  },
  {
-  "n": "ic1",
-  "c": "gicons.py ../out/gic iaxe arrow iron burnt tonic cloth dice cod saxe bloodw wish dcrab oysters fan anchorst locket skyl clobster spoppy"
+  "n": "rk1",
+  "c": "gcreat.py wild ../out/gwr copper0x iron0x coal0x silver0x nacre0x gstorm0x gfire0x glight0x gblood0x stone1"
  },
  {
-  "n": "ic2",
-  "c": "gicons.py ../out/gic pick bolt cbar biscuit quick softboots eye tunny spick glight gillus claw pearl clapper tiller sunring sibar moonw sholly"
+  "n": "rk2",
+  "c": "gcreat.py wild ../out/gwr copper1 iron1 coal1 silver1 nacre1 gstorm1 gfire1 glight1 gblood1"
  },
  {
-  "n": "ic3",
-  "c": "gicons.py ../out/gic ipick shot ibar berries venom quiver cup ccod yew gblood gdivin mothdust amber lash jersey moondrop stbar kingc sbloodw"
- },
- {
-  "n": "ic4",
-  "c": "gicons.py ../out/gic rod spade nails feather tough key timer ctunny ybow poppyt rag silk honey sabre cloak withy pikef nshade skingc"
- },
- {
-  "n": "ic5",
-  "c": "gicons.py ../out/gic sword coat sprat shell kelp sock compass round eel redt buckle leechoil seaglass catline hobs thornl conger steady smoonw"
- },
- {
-  "n": "ic6",
-  "c": "gicons.py ../out/gic isword waist trout pads myrtle clive map gstorm ceel specs purse powder garnet drift waders ironl moonf lucky snshade"
- },
- {
-  "n": "ic7",
-  "c": "gicons.py ../out/gic knife navy mackerel coins shroom gong book gfire sole maureen band braid sunstone ferry slips sloes lobster unseen kaxe"
- },
- {
-  "n": "ic8",
-  "c": "gicons.py ../out/gic bow log csprat button holly pudding wheel coal csole gravy gooseleg bottle moonstone lampst magpie silver cpikef sgin kpick"
- },
- {
-  "n": "ic9",
-  "c": "gicons.py ../out/gic xbow birch ctrout bell plank pipe anchor sbar pie match groast nest claws bellst earring nacre cconger pot srod"
+  "n": "rk3",
+  "c": "gcreat.py wild ../out/gwr copper1x iron1x coal1x silver1x nacre1x gstorm1x gfire1x glight1x gblood1x"
  }
 ]

@@ -33,10 +33,23 @@ def bush_(s,sd,berry=True):
     L.done('lf',leafm((.05,.25,.016),(.18,.48,.030)).m,0,True);m=mt((.62,.010,.045),(.92,.05,.12),5.,.12,coat=1.)
     if berry:
         for i in range(20):a=-pi/2+r.normal(0,1.1);e=r.uniform(.15,1.25);p=V(cos(a)*.50*cos(e),sin(a)*.44*cos(e),.24+.38*sin(e))*s;orb(tuple(p),.050*s,m,seg=14);orb(tuple(p+V(.012,-.035,.022)*s),.011*s,mt((1.,1.,1.),emit=2.),seg=6)
-def pebble(s,sd,n=3):
-    """smooth speckled stones, like the shore's"""
-    r=np.random.default_rng(sd);m=NT('sh');P=m.n('NewGeometry').outputs['Position'];q=m.noise(2.,4,.6,P);v=m.vor(5.5,P);m.set(Base_Color=m.mix(m.math('MULTIPLY',m.ramp(v,.24,.19),.6),m.mix(m.ramp(q,.3,.7),(.62,.40,.22),(.92,.72,.48)),(.80,.32,.15)),Roughness=.30,Coat_Weight=.5,Subsurface_Weight=.2,Subsurface_Scale=.06)
-    for i,(x,y,q) in enumerate(((0,.05,.44),(.36,-.16,.25),(-.34,-.12,.23))[:n]):orb((x*s,y*s,q*s*.50),q*s*r.uniform(.95,1.1),m.m,(1.12,.95,.80),40)
+def slabby(c,r,sq,sd,n=12,k=70.):
+    """a lump of rock broken along flat faces, its edges worn round"""
+    rg=np.random.default_rng(sd);i=np.arange(n)+.5;ph=np.arccos(1-2*i/n);th=i*2.39996+rg.uniform(0,6);N_=np.stack([np.cos(th)*np.sin(ph),np.sin(th)*np.sin(ph),np.cos(ph)],1)+rg.normal(0,.27,(n,3));N_=np.concatenate([N_,[[rg.normal(0,.16),rg.normal(0,.16)-.05,1.]]]);N_/=np.linalg.norm(N_,axis=1)[:,None];d=np.concatenate([rg.uniform(.74,1.02,n),[rg.uniform(.62,.80)]])*r;c=np.array(c,float);S=np.array(sq,float)
+    def f(P):Q=((np.asarray(P)-c)/S)@N_.T-d;m=Q.max(-1);return m+np.log(np.exp(np.clip((Q-m[...,None])*k/r*.5,-40,0)).sum(-1))/(k/r*.5)
+    return f
+ROCK=((.31,.27,.33),(.66,.58,.60))
+def boulders(s,sd,n=3,mossy=.5,wet=0.,col=None,flat=False):
+    """a stack of two or three, mossy on top, dark and damp at the foot"""
+    rg=np.random.default_rng(sd+40);a0=rg.uniform(-.4,.4);P=[(slabby((0,.06,.20),.47,(1.12,.92,.98),sd),(1,1,1),.012)]
+    if n>1:P.append((slabby((.50*cos(a0),-.24+.1*sin(a0),.06),.27,(1.15,.95,.85),sd+7),(1,1,1),.012))
+    if n>2:P.append((slabby((-.48,-.14+.1*cos(sd),.03),.22,(1.1,1.,.9),sd+13),(1,1,1),.012))
+    c0,c1=(np.array(c) for c in(col or ROCK));o1=rg.uniform(0,9,3)
+    def paint(v,nn,c):
+        nn=nn*(1 if (nn[:,2]*(v[:,2]-v[:,2].mean())).sum()>0 else -1);z=v[:,2];q=.5+.25*np.sin(v[:,0]*5.1+o1[0]+1.7*np.sin(v[:,2]*4.3+o1[1]))+.25*np.sin(v[:,1]*6.3+o1[2]+1.3*np.sin(v[:,0]*3.7));b=np.clip(.25+.55*q+.35*nn[:,2],0,1)[:,None];k=c0*(1-b)+c1*b;st=np.clip(np.sin(z*26+1.6*np.sin(v[:,0]*3.+o1[0]))*3-2.1,0,1)*(nn[:,2]<.55);k=k*(1-.20*st[:,None])
+        m=np.clip((nn[:,2]-.72)*5+(q-.5)*1.6+.55*np.sin(v[:,0]*17+o1[1])*np.sin(v[:,1]*15+o1[2])+mossy*2-1.3,0,1)*(z>.12);g=np.array((.20,.40,.045))*(.75+.5*q[:,None]);k=k*(1-m[:,None])+g*m[:,None];w=np.clip((.10+wet*.18-z)/.12,0,1)[:,None]*.45;return np.clip(k*(1-w)+np.array((.20,.15,.13))*w,0,1)
+    return clay(P,shiny('rock',.48,.22,.04,(9,.016)),paint,[(lambda p:p[...,2]+.02,(.3,.25,.25),.01)] if flat else (),k=2.35*s,res=.0062,name='rock')
+def pebble(s,sd,n=3):return boulders(s,sd,n,.34,flat=True)
 def studs(s,sd,c,k=22,rough=.14,emit=0.):
     """lumps of ore set in the stones"""
     r=np.random.default_rng(sd+50);m=mt(tuple(x*.55 for x in c),c,7.,rough,met=.35,coat=1.,emit=emit);L=K.Lot(2)
