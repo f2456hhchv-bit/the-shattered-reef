@@ -1,62 +1,62 @@
 [
  {
-  "n": "sunp-0",
-  "c": "gsunprops.py one ../out/sun_things deckchair planter hammocks bathingcart seaholly0 chalk2"
+  "n": "sunh-welcome",
+  "c": "gsunhomes.py one ../out/sun_homes welcome"
  },
  {
-  "n": "sunp-1",
-  "c": "gsunprops.py one ../out/sun_things deckchair2 kegs oldboat icecart seaholly1"
+  "n": "sunh-sallows",
+  "c": "gsunhomes.py one ../out/sun_homes sallows"
  },
  {
-  "n": "sunp-2",
-  "c": "gsunprops.py one ../out/sun_things deckchair3 keg plough gorse0 tamarisk0"
+  "n": "sunh-bandstand",
+  "c": "gsunhomes.py one ../out/sun_homes bandstand"
  },
  {
-  "n": "sunp-3",
-  "c": "gsunprops.py one ../out/sun_things parasol paintpot saltheap gorse1 tamarisk1"
+  "n": "sunh-pinkhouse",
+  "c": "gsunhomes.py one ../out/sun_homes pinkhouse"
  },
  {
-  "n": "sunp-4",
-  "c": "gsunprops.py one ../out/sun_things bench strongbox saltpan wheat0 samphire0"
+  "n": "sunh-minthouse",
+  "c": "gsunhomes.py one ../out/sun_homes minthouse"
  },
  {
-  "n": "sunp-5",
-  "c": "gsunprops.py one ../out/sun_things lamppost grave0 register wheat1 samphire1"
+  "n": "sunh-pargeters",
+  "c": "gsunhomes.py one ../out/sun_homes pargeters"
  },
  {
-  "n": "sunp-6",
-  "c": "gsunprops.py one ../out/sun_things townsign grave1 namewall thrift0 chalk0"
+  "n": "sunh-church",
+  "c": "gsunhomes.py one ../out/sun_homes church"
  },
  {
-  "n": "sunp-7",
-  "c": "gsunprops.py one ../out/sun_things rail grave2 namewall2 thrift1 chalk1"
+  "n": "sunh-farmhouse",
+  "c": "gsunhomes.py one ../out/sun_homes farmhouse"
  },
  {
-  "n": "sunc-t0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:0,1,2,3,4"
+  "n": "sunh-barn",
+  "c": "gsunhomes.py one ../out/sun_homes barn"
  },
  {
-  "n": "sunc-t1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:5,6,7,8,9"
+  "n": "sunh-pumphouse",
+  "c": "gsunhomes.py one ../out/sun_homes pumphouse"
  },
  {
-  "n": "sunc-t2",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:10,11,12,13"
+  "n": "sunh-limeworks",
+  "c": "gsunhomes.py one ../out/sun_homes limeworks"
  },
  {
-  "n": "sunc-k0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:0,1,2,3"
+  "n": "sunh-seaview",
+  "c": "gsunhomes.py one ../out/sun_homes seaview"
  },
  {
-  "n": "sunc-k1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:4,5,6,7"
+  "n": "sunh-hall",
+  "c": "gsunhomes.py one ../out/sun_homes hall"
  },
  {
-  "n": "sunc-k2",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:8,9,10,11"
+  "n": "sunh-backhouse",
+  "c": "gsunhomes.py one ../out/sun_homes backhouse"
  },
  {
-  "n": "sun-axo",
-  "c": "gsunpeople.py all ../out/sun_people like_axolotl 18"
+  "n": "sunh-huts",
+  "c": "gsunhomes.py one ../out/sun_homes huts"
  }
 ]

@@ -214,7 +214,7 @@ def hammock(a,b,c1=((.05,.26,.64),(.16,.48,.88)),c2=CRM):
 @bld
 def hall():
     """Back Street: the hall the town forgot. its roof is a ship, keel up, and nobody has painted it for three hundred years"""
-    W=STONE((.34,.33,.40),(.60,.58,.64));tb=WOOD((.15,.085,.065),(.40,.25,.18),(6,.55,6));hx,hy=1.20,1.75;walls(hx,hy,1.95,STUC((.58,.57,.62)));plinth(hx,hy,.36,W);L=K.Lot(3);[courses(L,At(c,a),-w,w,.34,1.95,.42,.20,.05,int(abs(a)*7)+9) for c,a,w in(((0,-hy,0),0,hx),((hx,0,0),pi/2,hy),((0,hy,0),pi,hx),((-hx,0,0),-pi/2,hy))];L.done('wl',W,.025)
+    W=STONE((.34,.33,.40),(.60,.58,.64));tb=pm((.22,.125,.085),(.46,.29,.20),.34,.7,3.,.006,(3,.5,3));hx,hy=1.20,1.75;walls(hx,hy,1.95,STUC((.58,.57,.62)));plinth(hx,hy,.36,W);L=K.Lot(3);[courses(L,At(c,a),-w,w,.34,1.95,.42,.20,.05,int(abs(a)*7)+9) for c,a,w in(((0,-hy,0),0,hx),((hx,0,0),pi/2,hy),((0,hy,0),pi,hx),((-hx,0,0),-pi/2,hy))];L.done('wl',W,.025)
     Yl=hy+.55;sh=lambda y:max(.03,1-abs(y/Yl)**2.8)**.55;Z=lambda y:1.90+.24*abs(y/Yl)**2.2;Kz=lambda y:3.45+.30*abs(y/Yl)**2.4;m=9;U=lin(-Yl,Yl,44)          # planks, lapped like a boat's
     for s in(-1,1):
         L=K.Lot(20+s)
