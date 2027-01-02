@@ -41,7 +41,7 @@ def rod_(T,a,b,r,m,r2=None,n=14):a,b=T([a])[0],T([b])[0];return cylm('tool',a,b,
 def plate(T,out,th,m,nm='blade'):
     """a flat shape drawn in y,z, thick in the middle and thin at its edge"""
     c=np.mean(out,0);k=len(out);P=[(0,y,z) for y,z in out];I=[(c[0]+(y-c[0])*.55,c[1]+(z-c[1])*.55) for y,z in out];V=P+[(th,y,z) for y,z in I]+[(-th,y,z) for y,z in I];F=[[i,(i+1)%k,k+(i+1)%k,k+i] for i in range(k)]+[[(i+1)%k,i,2*k+i,2*k+(i+1)%k] for i in range(k)]+[[k+i for i in range(k)],[2*k+i for i in range(k)][::-1]];return mesh(nm,T(V).tolist(),F,m,False)
-steel=lambda:metal('steel',(.62,.67,.72),.30);iron_=lambda:metal('iron',(.20,.21,.23),.5);brass_=lambda:metal('brass',(.70,.45,.16),.35);ash=lambda:wood('ash',(.10,.052,.022),(.30,.175,.085));dark=lambda:wood('dark',(.045,.020,.010),(.14,.070,.034))
+steel=lambda:metal('steel',(.55,.60,.65),.46);iron_=lambda:metal('iron',(.20,.21,.23),.5);brass_=lambda:metal('brass',(.70,.45,.16),.35);ash=lambda:wood('ash',(.10,.052,.022),(.30,.175,.085));dark=lambda:wood('dark',(.045,.020,.010),(.14,.070,.034))
 def axe(T):rod_(T,(0,0,-.30),(0,0,.42),.019,ash());plate(T,[(-.045,.43),(.05,.43),(.17,.50),(.205,.38),(.17,.25),(.05,.33),(-.045,.33)],.022,steel())
 def pick(T):
     rod_(T,(0,0,-.30),(0,0,.42),.019,ash());u=np.linspace(-1,1,15);top=[(.27*a,.43-.11*a*a) for a in u];bot=[(.27*a*.96,.375-.125*a*a) for a in u[::-1]];m=steel()
@@ -50,7 +50,7 @@ def pick(T):
     for a,(y,z) in zip(u,top):L+=[(-.02*(1-abs(a)*.7),y,z),(.02*(1-abs(a)*.7),y,z)]
     mesh('pk',T(L).tolist(),[[2*i,2*i+1,2*i+3,2*i+2] for i in range(k-1)],m,False);rod_(T,(0,-.005,.345),(0,-.005,.445),.034,iron_())
 def fish(T):
-    rod_(T,(0,0,-.24),(0,0,.16),.018,dark());rod_(T,(0,0,.16),(0,0,.68),.012,ash(),.005);rod_(T,(-.03,.035,-.08),(.03,.035,-.08),.035,brass_());[rod_(T,(0,0,z),(0,0,z+.012),.016,brass_()) for z in(.15,.34,.54)]
+    rod_(T,(0,0,-.24),(0,0,.16),.018,dark());rod_(T,(0,0,.16),(0,0,.68),.015,ash(),.007);rod_(T,(-.03,.035,-.08),(.03,.035,-.08),.035,brass_());[rod_(T,(0,0,z),(0,0,z+.012),.016,brass_()) for z in(.15,.34,.54)]
 def sword(T):
     u=np.linspace(0,1,14);bk=[(-.012-.085*a**2,.055+.54*a) for a in u];ed=[(.030+.016*math.sin(a*2.6)-.105*a**2.2,.055+.52*a) for a in u[::-1]];plate(T,[(-y,z) for y,z in bk]+[(-y,z) for y,z in ed],.009,steel());m=brass_();rod_(T,(0,0,-.075),(0,0,.05),.016,dark());rod_(T,(0,-.055,.05),(0,.065,.05),.011,m);rod_(T,(0,0,-.092),(0,0,-.07),.022,m);a=np.linspace(0,3.14,14);tube('guard',T([(0,.03+.055*math.sin(x),.05-.13*(x/3.14)) for x in a]),.008,m)
 def knife(T):plate(T,[(-.016,.04),(.020,.04),(.022,.16),(0,.27),(-.016,.17)],.008,steel());rod_(T,(0,0,-.06),(0,0,.045),.014,dark())
@@ -104,11 +104,14 @@ class Moc(Pose):
         for sd in 'LR':
             g=1 if sd=='L' else -1;h=s.R if sd=='R' else s.L
             if h is not None:
-                if h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None,h[4] if len(h)>4 else None)
+                if h[0]=='carry':      # the arm swings as it did in the recording, and what it holds goes with it
+                    pass
+                elif h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None,h[4] if len(h)>4 else None)
                 else:_,pos,fwd,palm=h[:4];r.arm(sd,pos,(g*.62,.42,.20));r.hand(sd,fwd,palm,h[4] if len(h)>4 else s.curlL,.5)
-                continue
+                if h[0]!='carry':continue
             u,l,w=f'upperarm01.{sd}',f'lowerarm01.{sd}',f'wrist.{sd}';S=r.at(rig._R[u]['parent'],r.h[u]);a=np.linalg.norm(r.h[l]-r.h[u]);b=np.linalg.norm(r.h[w]-r.h[l])
-            ua=m['ua'+sd]+V3(g*s.out,0,0);ua/=np.linalg.norm(ua);fa=m['fa'+sd]+V3(g*s.out*.4,0,0);fa/=np.linalg.norm(fa);E=S+a*ua;W_=E+b*fa;r.arm(sd,W_,E+(E-(S+W_)/2)*6);r.hand(sd,fa,(-g,-.2,-.1),tuple(x+(y-x)*fist for x,y in zip((.15,.35,.25),(1.35,1.60,1.20))),.05+.85*fist)
+            ua=m['ua'+sd]+V3(g*s.out,0,0);ua/=np.linalg.norm(ua);fa=m['fa'+sd]+V3(g*s.out*.4,0,0);fa/=np.linalg.norm(fa);E=S+a*ua;W_=E+b*fa;r.arm(sd,W_,E+(E-(S+W_)/2)*6);C_=h is not None;r.hand(sd,fa,(-g,-.2,-.1),s.curlR if C_ else tuple(x+(y-x)*fist for x,y in zip((.15,.35,.25),(1.35,1.60,1.20))),1. if C_ else .05+.85*fist)
+            if C_:wr=J_(r,w);n=V3(-g,-.2,-.1);n=nz(n-fa*(n@fa));u=np.cross(fa,n)*(1 if sd=='R' else -1);e=h[1];u2=u*math.cos(e)+fa*math.sin(e);s.held=(wr+fa*.085+n*.030,np.stack([n,fa*math.cos(e)-u*math.sin(e),u2],1))
 run=lambda ph,**k:Moc('run',ph,.12,.12,**k)
 walk=lambda ph,**k:Moc('walk',ph,.10,.03,**k)
 def stand(k):
@@ -116,7 +119,7 @@ def stand(k):
 ST=((-.34,.34,.06),(.20,.24,.08))      # feet set, left foot forward
 def chop(k,tool,two):
     u_,g_,tw,ln,hp=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.05,-.35,1.),(-.13,-.30,.34),-.15,.02,.06),(2,(-.25,.95,.60),(-.17,.00,.72),-.50,-.10,.02),(4,(.0,-.35,.95),(-.07,-.34,.66),.00,.06,.06),(5,(.12,-1.,.10),(.02,-.48,.26),.35,.24,.12),(7,(.16,-.80,-.55),(.06,-.44,.02),.48,.34,.16),(9,(.05,-.75,.60),(-.07,-.36,.18),.10,.12,.08)],k)[0:5]]
-    L=('on',(0,0,-.20),(0,0,1)) if two else('free',V3(.30,-.12-.10*tw,.06+.05*abs(tw)),(.1,-.5,-.8),(-1,-.1,0.),(.9,1.1,.8));l,r=ST;return Pose((l[0]-hp,l[1]+hp*1.6,l[2]),(r[0]-hp,r[1]+hp*1.8,r[2]),ln,tw,('grip',g_,u_),L,(0.,.10+ln*.4,0.),.45,tool)
+    L=('on',(0,0,-.20),(0,0,1)) if two else('free',V3(.30,-.12-.10*tw,.06+.05*abs(tw)),(.1,-.5,-.8),(-1,-.1,0.),(.9,1.1,.8));l,r=ST;return Pose((l[0]-hp,l[1]+hp*1.6,l[2]),(r[0]-hp,r[1]+hp*1.8,r[2]),ln,tw,('grip',g_,u_,None,(0.,-.35,-1.,float(np.interp(k,[2.5,4.2,7.5,9],[0,1,1,0]))) if tool=='pick' else None),L,(0.,.10+ln*.4,0.),.45,tool)
 def fell(k):
     """an axe at a standing tree: back over the shoulder, round and level, edge first into the near side of the trunk, and there it sticks. the tree stands a little to the left of where she faces"""
     u_,g_,tw,ln,hp=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.35,-.55,.75),(-.09,-.37,.26),-.20,.05,.05),(1.5,(-.70,.35,.62),(-.24,-.16,.46),-.60,-.02,.04),(3,(-.72,.62,.38),(-.27,-.06,.50),-.80,-.05,.05),(4,(-.86,-.40,.22),(-.17,-.36,.38),-.25,.06,.09),(5,(.06,-1.,-.05),(.05,-.46,.22),.30,.16,.14),(6,(.11,-1.,-.03),(.055,-.465,.215),.33,.17,.15),(7,(.07,-1.,-.03),(.05,-.455,.22),.29,.15,.13),(9,(-.22,-.75,.50),(-.05,-.39,.24),-.05,.08,.07)],k)[0:5]]
@@ -127,7 +130,7 @@ def cast(k):
     f=[0,.0,.0,.25,.8,1.,1.,.8,.5,.2][k];b=[.4,.8,1.,.6,.1,0,0,0,.1,.2][k];l,r=ST;return Pose((l[0]-.12*f,l[1]+.2*f,l[2]),(r[0],r[1]+.1*b,r[2]),.02+.18*f-.05*b,-.35*b+.35*f,('free',V3(-.16+.14*f,-.20+.10*b-.34*f,.30+.10*f),(-.1*(1-f),-.5,1.),(.35*(1-f),-1.,.15),(.15,.2,.15)),('free',V3(.17-.06*f,-.22+.02*b-.24*f,.26+.06*f),(.1*(1-f),-.5,1.),(-.35*(1-f),-1.,.10),(.2,.3,.2)),(0.,.0,0.),.45,wind=.2+.5*f)
 def fishing(k):
     if k<6:return chop(k*.9,'rod',True)
-    b=math.sin((k-6)*math.pi/2);return Pose((-.26,.18,.05),(.14,.10,.07),.0,.08,('grip',V3(-.06,-.36,.16+.012*b),(.04,-.88,.50+.03*b)),('on',(0,0,-.17),(0,0,1)),(0.,.14,0.),.35,'rod')
+    b=math.sin((k-6)*math.pi/2);return Pose((-.26,.18,.05),(.14,.10,.07),.0,.08,('grip',V3(-.06,-.36,.16+.012*b),(.42,-.62,.66+.03*b)),('on',(0,0,-.17),(0,0,1)),(0.,.14,0.),.35,'rod')
 class Bow(Pose):
     dr=0.
     def kit(s,r):
@@ -141,7 +144,7 @@ def bow(k):
 Bow.__call__=lambda s,r,t:s.go(r,t)
 def aim(k,tool):
     q=[0,1,2,2,2,3,4,1,1,0][k];up=.35 if q==0 else 1.;kick={3:1.,4:.5}.get(q,0.);two=tool=='xbow';g=V3(-.07 if two else -.08,(-.34 if two else -.56)+.10*kick,.16+.26*up+.07*kick) if two else V3(-.08,-.40-.16*up+.10*kick,.10+.35*up+.10*kick);el=-(1-up)*.7+kick*.45;u=(0,math.sin(el),math.cos(el));hold='xbow0' if two and q in(3,4) else tool
-    L=('free',g+V3(.10,-.10,-.03),(-.8,-.5,.1),(.0,-.1,1.),(.5,.7,.5)) if two else('free',V3(.29,.03,.06),(.1,-.3,-1.),(-1,-.1,0.),(.9,1.1,.8));return Pose((-.26,.20,.10),(.20,.16,.12),.03-.10*kick,-.15 if two else .30,('grip',g,u),L,(0. if two else -.2,.06,0.),.4,hold)
+    L=('free',g+V3(.055,-.17,-.005),(-.45,-.85,.12),(-.2,-.1,1.),(.6,.8,.6)) if two else('free',V3(.29,.03,.06),(.1,-.3,-1.),(-1,-.1,0.),(.9,1.1,.8));return Pose((-.26,.20,.10),(.20,.16,.12),.03-.10*kick,-.15 if two else .30,('grip',g,u,None,(0.,-1.,.0,1.)),L,(0. if two else -.2,.06,0.),.4,hold)
 def frames():
     o={('h',k):(lambda k=k:run(k/16)) for k in range(16)}|{('h',16+k):(lambda k=k:stand(k)) for k in range(4)}|{('h',20+k):(lambda k=k:walk(k/16)) for k in range(16)}
     A=[cast,fell,lambda k:chop(k,'pick',True),fishing,slash,bow,lambda k:aim(k,'xbow'),lambda k:aim(k,'pistol'),lambda k:chop(k,'knife' if k<5 or k>8 else None,False)]

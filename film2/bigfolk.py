@@ -34,7 +34,7 @@ def loveday(shut):
     f=NT('trif');f.set(Base_Color=f.mix(f.noise(30,8),(.016,.018,.024),(.052,.056,.070)),Roughness=.75,Sheen_Weight=.5,Normal=f.bump(f.noise(160,4),.003,.7));go=metal('braid',(.72,.48,.15),.35);R=[];n=120;th=np.linspace(0,6.283,n,endpoint=False);tr=lambda a:np.cos((a+math.pi/2+math.pi/3)*3)*.5+.5   # brim turned up on three sides
     for t in np.linspace(0,1,14):
         r_=.108+.090*t;up=np.array([(1-tr(a))**1.3 for a in th]);R.append(np.stack([np.cos(th)*(r_-.060*t*up),np.sin(th)*(r_-.060*t*up)*1.04,.010+.088*t*up-.012*t*(1-up)],1))
-    c0=(0,.030,.090);X=np.array(R)+c0;grid('brim',X,f.m,True,1,.006);tube('bd',X[-1],.0062,go,True);lathe('crown',[(.001,.105),(.055,.100),(.090,.072),(.106,.030),(.109,.005)],f.m,64,.06,c0,1,1.04)
+    c0=(0,.040,.098);X=np.array(R)*(1.27,1.30,1.)+c0;grid('brim',X,f.m,True,1,.006);tube('bd',X[-1],.0062,go,True);lathe('crown',[(r_*1.27,z_) for r_,z_ in((.001,.108),(.055,.104),(.090,.080),(.106,.032),(.109,.005))],f.m,64,.06,c0,1,1.06)
 B.HEAD|=dict(skerry=skerry,cupping=cupping,loveday=loveday)
 def tentacle(P,R,tip,name='tent'):
     """an arm with its suckers on the inside. P is the line it follows, tip the way the suckers face at the end"""

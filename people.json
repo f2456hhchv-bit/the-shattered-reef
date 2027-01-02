@@ -1,110 +1,78 @@
 [
  {
-  "n": "s00-act0",
-  "c": "herostrips.py ../out/hs3 a0.0 a0.1 a0.2 a0.3 a0.4"
- },
- {
-  "n": "s01-act0",
-  "c": "herostrips.py ../out/hs3 a0.5 a0.6 a0.7 a0.8 a0.9"
- },
- {
-  "n": "s02-act1",
-  "c": "herostrips.py ../out/hs3 a1.0 a1.1 a1.2 a1.3 a1.4"
- },
- {
-  "n": "s03-act1",
-  "c": "herostrips.py ../out/hs3 a1.5 a1.6 a1.7 a1.8 a1.9"
- },
- {
-  "n": "s04-act2",
+  "n": "t00-act2",
   "c": "herostrips.py ../out/hs3 a2.0 a2.1 a2.2 a2.3 a2.4"
  },
  {
-  "n": "s05-act2",
+  "n": "t01-act2",
   "c": "herostrips.py ../out/hs3 a2.5 a2.6 a2.7 a2.8 a2.9"
  },
  {
-  "n": "s06-act3",
+  "n": "t02-act3",
   "c": "herostrips.py ../out/hs3 a3.0 a3.1 a3.2 a3.3 a3.4"
  },
  {
-  "n": "s07-act3",
+  "n": "t03-act3",
   "c": "herostrips.py ../out/hs3 a3.5 a3.6 a3.7 a3.8 a3.9"
  },
  {
-  "n": "s08-act4",
-  "c": "herostrips.py ../out/hs3 a4.0 a4.1 a4.2 a4.3 a4.4"
- },
- {
-  "n": "s09-act4",
-  "c": "herostrips.py ../out/hs3 a4.5 a4.6 a4.7 a4.8 a4.9"
- },
- {
-  "n": "s10-act5",
-  "c": "herostrips.py ../out/hs3 a5.0 a5.1 a5.2 a5.3 a5.4"
- },
- {
-  "n": "s11-act5",
-  "c": "herostrips.py ../out/hs3 a5.5 a5.6 a5.7 a5.8 a5.9"
- },
- {
-  "n": "s12-act6",
+  "n": "t04-act6",
   "c": "herostrips.py ../out/hs3 a6.0 a6.1 a6.2 a6.3 a6.4"
  },
  {
-  "n": "s13-act6",
+  "n": "t05-act6",
   "c": "herostrips.py ../out/hs3 a6.5 a6.6 a6.7 a6.8 a6.9"
  },
  {
-  "n": "s14-act7",
-  "c": "herostrips.py ../out/hs3 a7.0 a7.1 a7.2 a7.3 a7.4"
- },
- {
-  "n": "s15-act7",
-  "c": "herostrips.py ../out/hs3 a7.5 a7.6 a7.7 a7.8 a7.9"
- },
- {
-  "n": "s16-act8",
-  "c": "herostrips.py ../out/hs3 a8.0 a8.1 a8.2 a8.3 a8.4"
- },
- {
-  "n": "s17-act8",
-  "c": "herostrips.py ../out/hs3 a8.5 a8.6 a8.7 a8.8 a8.9"
- },
- {
-  "n": "s18-drowned",
+  "n": "t06-drowned",
   "c": "folk.py drowned ../out/fk 0 1 2 3 4 5 6 7 8"
  },
  {
-  "n": "s19-drowned",
+  "n": "t07-drowned",
   "c": "folk.py drowned ../out/fk 9 10 11 12 13 14 15 16 17"
  },
  {
-  "n": "s20-drowned",
+  "n": "t08-drowned",
   "c": "folk.py drowned ../out/fk 18 19 20 21 22 23 24 25"
  },
  {
-  "n": "s21-guard",
+  "n": "t09-guard",
   "c": "bigfolk.py guard ../out/fk 0 1 2 3 4 5 6 7 8"
  },
  {
-  "n": "s22-guard",
+  "n": "t10-guard",
   "c": "bigfolk.py guard ../out/fk 9 10 11 12 13 14 15 16 17"
  },
  {
-  "n": "s23-guard",
+  "n": "t11-guard",
   "c": "bigfolk.py guard ../out/fk 18 19 20 21 22 23 24 25"
  },
  {
-  "n": "s24-love",
+  "n": "t12-loveday",
   "c": "bigfolk.py sprites ../out/fk loveday"
  },
  {
-  "n": "s25-broad",
+  "n": "t13-broad1",
   "c": "bigfolk.py sprites ../out/fk broad1"
  },
  {
-  "n": "s26-broad",
+  "n": "t14-broad2",
   "c": "bigfolk.py sprites ../out/fk broad2"
+ },
+ {
+  "n": "t15-wick",
+  "c": "bigfolk.py sprites ../out/fk wick"
+ },
+ {
+  "n": "t16-nan",
+  "c": "folk.py sprites ../out/fk nan"
+ },
+ {
+  "n": "t17-tuppence",
+  "c": "folk.py sprites ../out/fk tuppence"
+ },
+ {
+  "n": "t18-faces",
+  "c": "bigfolk.py faces ../out/ff loveday"
  }
 ]
