@@ -1,58 +1,34 @@
 [
  {
-  "n": "b_skerry",
-  "c": "gcast.py sprites ../out/gfk skerry"
+  "n": "ship0",
+  "c": "gship.py ../out/gsh ship 0"
  },
  {
-  "n": "b_suet",
-  "c": "gcast.py sprites ../out/gfk suet"
+  "n": "ship1",
+  "c": "gship.py ../out/gsh ship 1"
  },
  {
-  "n": "b_wick",
-  "c": "gcast.py sprites ../out/gfk wick"
+  "n": "ship2",
+  "c": "gship.py ../out/gsh ship 2"
  },
  {
-  "n": "b_cupping",
-  "c": "gcast.py sprites ../out/gfk cupping"
+  "n": "ship3",
+  "c": "gship.py ../out/gsh ship 3"
  },
  {
-  "n": "b_loveday",
-  "c": "gcast.py sprites ../out/gfk loveday"
+  "n": "navy0",
+  "c": "gship.py ../out/gsh navy 0"
  },
  {
-  "n": "b_broad1",
-  "c": "gcast.py sprites ../out/gfk broad1"
+  "n": "navy1",
+  "c": "gship.py ../out/gsh navy 1"
  },
  {
-  "n": "b_broad2",
-  "c": "gcast.py sprites ../out/gfk broad2"
+  "n": "navy2",
+  "c": "gship.py ../out/gsh navy 2"
  },
  {
-  "n": "b_faces",
-  "c": "gcast.py faces ../out/gff skerry suet wick cupping loveday broad1 broad2"
- },
- {
-  "n": "moth0",
-  "c": "gcreat.py creatures ../out/gcr moth:0,2,4,6,8,10"
- },
- {
-  "n": "moth1",
-  "c": "gcreat.py creatures ../out/gcr moth:1,3,5,7,9,11"
- },
- {
-  "n": "leech0",
-  "c": "gcreat.py creatures ../out/gcr leech:0,2,4,6,8,10"
- },
- {
-  "n": "leech1",
-  "c": "gcreat.py creatures ../out/gcr leech:1,3,5,7,9,11"
- },
- {
-  "n": "knot0",
-  "c": "gcreat.py creatures ../out/gcr knot:0,2,4,6,8,10,12"
- },
- {
-  "n": "knot1",
-  "c": "gcreat.py creatures ../out/gcr knot:1,3,5,7,9,11"
+  "n": "navy3",
+  "c": "gship.py ../out/gsh navy 3"
  }
 ]
