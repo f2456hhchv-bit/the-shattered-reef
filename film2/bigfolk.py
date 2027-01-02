@@ -50,7 +50,7 @@ def spare_arms(t,r):
     R_,T_=r.G['spine01'];body=lambda X:np.asarray(X,float)@R_.T+T_;lo=min((min((o.matrix_world@Vector(c))[2] for c in o.bound_box) for o in bpy.data.objects if o.name.split('.')[0]=='boot' or o.name.startswith('boot')),default=T_[2]-1.25);q=F.PH
     for s in(-1,1):
         for i,(e,zz,out) in enumerate(((.62,.44,.47),(-.02,.30,.53))):
-            w=.030*math.sin(q+i*1.7+s);E=V(s*out,-.20,zz+.10+w+(.16 if i==0 else -.06));P=[V(s*.10,.05,.36-.14*i),V(s*.26,.06,.40-.18*i),V(s*(out*.80),-.02,.26-.17*i+.5*w),V(s*(out+.05),-.14,zz-.10+w),E];P=body(P);p,d,u=tentacle(P,.058,(-s,-.3,.4));dz=V(s*.42,-.50,.95 if i==0 else .35);dz/=np.linalg.norm(dz);y=np.cross(dz,V(s,0,0));y/=np.linalg.norm(y);x=np.cross(y,dz);M_=np.stack([x,y,dz],1);MV.sword(lambda X,M_=M_,p=p:np.asarray(X,float)@M_.T*.92+p)
+            w=.030*math.sin(q+i*1.7+s);E=V(s*out,-.20,zz+.10+w+(.16 if i==0 else -.06));P=[V(s*.10,.05,.36-.14*i),V(s*.26,.06,.40-.18*i),V(s*(out*.80),-.02,.26-.17*i+.5*w),V(s*(out+.05),-.14,zz-.10+w),E];P=body(P);p,d,u=tentacle(P,.058,(-s,-.3,.4));dz=V(s*.42,-.62,.52 if i==0 else .25);dz/=np.linalg.norm(dz);y=np.cross(dz,V(s,0,0));y/=np.linalg.norm(y);x=np.cross(y,dz);M_=np.stack([x,y,dz],1);MV.sword(lambda X,M_=M_,p=p:np.asarray(X,float)@M_.T*.66+p)
     for i in range(7):   # and she walks on the rest
         a=-math.pi/2+(i-3)*.80;c,d=math.cos(a),math.sin(a);w=.03*math.sin(q+i*2);tentacle([(c*.10,d*.08,lo+.34),(c*.20,d*.18,lo+.13),(c*.32,d*.30,lo+.040),(c*(.44+w),d*(.42+w),lo+.045),(c*(.50+w)-d*.07,d*(.48+w)+c*.07,lo+.075),(c*(.45+w)-d*.11,d*(.43+w)+c*.11,lo+.120)],.062,(0,0,-1),'leg')
 F.PH=0.
@@ -90,7 +90,8 @@ W.CREW|=dict(
  loveday=dict(face=H.add(old('female','caucasian',.3,0.),{}),beast='loveday',hz=1.24,hat=W.bare,tone=(.78,.24,.24),hair=False,cloth=dict(coat=((.018,.030,.080),(.062,.100,.225)),scarf=((.45,.42,.34),(.72,.68,.58))),look=dict(skirt=.84,gap=.10,flare=1.7,dress=True),sc=1.22,hold='cutlass',extra2=spare_arms),
  broad1=monk((.030,.050,.110),(.100,.150,.290),86,.2),broad2=monk((.120,.034,.018),(.310,.100,.060),87,.9),
  guard=dict(face=H.add(old('male','caucasian',.3,0.),{'chin/chin-prominent-incr':.4,'head/head-scale-horiz-incr':.4,'head/head-scale-vert-incr':.3},b('cheek/#-cheek-bones-incr',.5)),hat=tarhat,tone=(1.0,.82,.72),haircol=((.10,.07,.045),.2),browcol=(.10,.07,.045),hair=False,cloth=dict(coat=((.016,.030,.085),(.058,.100,.230)),scarf=((.45,.43,.37),(.74,.71,.63))),look=dict(skirt=.30,leg=((.30,.29,.26),(.60,.58,.52)),boot=((.010,.010,.011),(.042,.040,.040))),sc=1.25,hold='cutlass',mood={'mouth-depression':.3}))
-for b_ in('broad1','broad2'):W.CREW[b_]['seat']=(-.010,.96)
+for b_ in('broad1','broad2'):W.CREW[b_]['seat']=(-.010,.96);W.CREW[b_]['sc']*=.96
+W.CREW['loveday']['sc']*=.95
 F.NAMES[:]='skerry suet wick cupping loveday broad1 broad2'.split();BIG=F.NAMES
 if __name__=='__main__':
     a=sys.argv;from PIL import Image
@@ -99,9 +100,9 @@ if __name__=='__main__':
         for f in map(int,a[3:] or range(26)):
             pth=f'{a[2]}/guard_{f}.png'
             if os.path.exists(pth[:-4]+'_s.png') and not a[3:]:continue
-            t=time.time();s=stage(8,2,14);q=dpose(f)
+            t=time.time();s=stage(8,2,14,pad=256);q=dpose(f)
             if f<10 or f>17:q.lean=.06;q.head=(q.head[0],.02,q.head[2])
-            root,l=dress_up('guard',q);spin(root,l,16,8,2,1.25);shoot(pth);shade(pth[:-4]+'_s.png',16,8,150,(54,92));print('guard',f,round(time.time()-t,1),flush=True)
+            root,l=dress_up('guard',q);spin(root,l,16,8,2,1.25,oxy=(120,164),cell=240,pad=256);shoot(pth);shade(pth[:-4]+'_s.png',16,8,150,(54,92));print('guard',f,round(time.time()-t,1),flush=True)
     else:
         s0=F.sprite
         def sprite(who,k,path,n=8,cols=8):F.PH=k*math.pi/4;s0(who,k,path,n,cols)

@@ -137,7 +137,7 @@ if __name__=='__main__':
         for f in map(int,a[3:] or range(18)):
             pth=f'{a[2]}/drowned_{f}.png'
             if os.path.exists(pth[:-4]+'_s.png') and not a[3:]:continue
-            t=time.time();s=stage(8,2,14);root,l=dress_up('drowned',dpose(f));spin(root,l,16,8,2,1.25);shoot(pth);shade(pth[:-4]+'_s.png',16,8,150,(54,92));print('drowned',f,round(time.time()-t,1),flush=True)
+            t=time.time();s=stage(8,2,14,pad=256);root,l=dress_up('drowned',dpose(f));spin(root,l,16,8,2,1.25,oxy=(120,164),cell=240,pad=256);shoot(pth);shade(pth[:-4]+'_s.png',16,8,150,(54,92));print('drowned',f,round(time.time()-t,1),flush=True)
     else:
         os.makedirs(a[2],exist_ok=True)
         for w in a[3:] or NAMES+(['captain'] if a[1]=='faces' else []):
