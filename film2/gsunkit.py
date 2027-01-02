@@ -59,7 +59,7 @@ def hip(at,hx,hy,z,rise,tm,ov=.24,bm=None,seed=1,top=.0):
     bm=bm or WHITE();X,Y=hx+ov,hy+ov;L=K.Lot(seed);rx=max(top,X-Y);zr=z+rise
     for s,w0,w1,d,ex,ey0 in((-1,X,rx,Y,(1,0,0),0),(1,X,rx,Y,(-1,0,0),0)):sl=math.hypot(d,rise);p0=at(0,s*d,z);slope(L,p0,at.R@V(-s,0,0),at.R@V(0,-s*d,rise),w0,sl,seed=seed+s,keep=lambda x,y:abs(x)<w0+(w1-w0)*(y-.06)/sl+.02)
     for s in(-1,1):d=X-rx;sl=math.hypot(d,rise);slope(L,at(s*X,0,z),at.R@V(0,s,0),at.R@V(-s*d,0,rise),Y,sl,seed=seed+s+5,keep=lambda x,y:abs(x)<Y*(1-(y-.06)/sl)+.02)
-    L.done('roof',tm,.014);P=[at(*p) for p in((-X+.03,-Y+.03,z),(X-.03,-Y+.03,z),(X-.03,Y-.03,z),(-X+.03,Y-.03,z),(-rx,0,zr),(rx,0,zr))];mesh('un',[tuple(p-V(0,0,.01)) for p in P],[[0,1,5,4],[1,2,5],[2,3,4,5],[3,0,4],[3,2,1,0]],bm,False)
+    L.done('roof',tm,.014);P=[at(*p) for p in((-X+.03,-Y+.03,z),(X-.03,-Y+.03,z),(X-.03,Y-.03,z),(-X+.03,Y-.03,z),(-rx,0,zr),(rx,0,zr))];mesh('un',[tuple(p-V(0,0,.01)) for p in P],[[0,1,5,4],[1,2,5],[2,3,4,5],[3,0,4],[3,2,1,0]],tm,False)
     for i,j in((0,4),(1,5),(2,5),(3,4)):ridge(P[i]+V(0,0,.06),P[j]+V(0,0,.07),tm,.070)
     if rx>.05:ridge(P[4]+V(0,0,.085),P[5]+V(0,0,.085),tm)
     for i in range(4):rl('ev',np.array([P[i],P[(i+1)%4]])-V(0,0,.03),[.055,.055],bm,12)

@@ -85,7 +85,7 @@ def minthouse():
     for a,c in((pi/2,(hx,0,0)),(-pi/2,(-hx,0,0))):[window(At(c,a).go(x,0,z),.24,.33,w,RED) for x in((-.42,.42) if a>0 else (.5,)) for z in(.98,2.32)]
     [window(At((0,hy,0),pi).go(x,0,z),.24,.33,w,RED) for x in(-.7,.7) for z in(.98,2.32)];hip(At((0,0,0)),hx,hy,2.98,1.0,tm,bm=w);chimney((.85,.45,3.15),.95);c=(-hx+.12,-hy+.10);R=.66;cylm('tw',(c[0],c[1],.1),(c[0],c[1],3.75),R,W,48);[tube('tb',np.array([(c[0]+(R+.02)*cos(a),c[1]+(R+.02)*sin(a),z) for a in lin(0,2*pi,49)[:-1]]),.058,w,True) for z in(1.66,2.90,3.74)]
     L=K.Lot(7);[[L.box((c[0]+(R+.02)*cos(a),c[1]+(R+.02)*sin(a),.08+.155*i),(.085,.155,.070),K.rz(a),.03) for a in lin(0,2*pi,14)[:-1]+.24*(i%2)] for i in range(2)];L.done('tp',STONE(),.03)
-    for z,h in((1.0,.36),(2.28,.36),(3.33,.20)):[window(At((c[0]+(R+.0)*cos(a),c[1]+(R+.0)*sin(a),z),a+pi/2),.20,h,w,None,None,curt=False,sill=z<3) for a in(-pi/2-.85,-pi/2,-pi/2+.75,-pi/2-1.7)]
+    for z,h in((1.0,.36),(2.28,.36),(3.27,.13)):[window(At((c[0]+(R+.0)*cos(a),c[1]+(R+.0)*sin(a),z),a+pi/2),.20,h,w,None,None,curt=False,sill=z<3) for a in(-pi/2-.85,-pi/2,-pi/2+.75,-pi/2-1.7)]
     t=cone((c[0],c[1],3.76),R+.26,1.35,tm,.22);finial(tuple(t),None,1.2)
 @bld
 def pargeters():
@@ -260,7 +260,7 @@ def one(f,nm,out,rz=-pi/4,tag='',size=None,spp=40):
     """the picture the game wants: the thing, its shadow beside it, and where its foot is. twice the game's size"""
     import json;from PIL import Image;from sprites import shoot
     from world2d import PITCH
-    W,H=size or (900,900);ox,oy=int(W*.42),int(H*.70);s=scene_(W,H,65,spp,((W/2-ox)/65,(H/2-oy)/65/math.sin(PITCH),0));b=bpy.data.objects['bounce'];b.visible_camera=False;had=set(bpy.data.objects);z=f();gather(had,rz,sc=z if isinstance(z,float) else 1.);shoot('/tmp/s_a.png');b.visible_camera=True;b.is_shadow_catcher=True
+    W,H=size or (900,900);ox,oy=int(W*.42),int(H*.70);s=scene_(W,H,65,spp,((W/2-ox)/65,(oy-H/2)/65/math.sin(PITCH),0));b=bpy.data.objects['bounce'];b.visible_camera=False;had=set(bpy.data.objects);z=f();gather(had,rz,sc=z if isinstance(z,float) else 1.);shoot('/tmp/s_a.png');b.visible_camera=True;b.is_shadow_catcher=True
     for o in bpy.data.objects:
         if o is not b and o.type in('MESH','CURVE','CURVES','LIGHT'):
             o.visible_camera=False
