@@ -1,9 +1,11 @@
 # creatures, trees, rocks and the rest in the new paint and light.  python3 gcreat.py creatures OUT name...  |  wild OUT name...
-import sys,os;from gland import *;from glossmove import gstage;import creatures as CR,wild as WI,wild_b as WB,sprites as SPR
+import sys,os;from gland import *;from glossmove import gstage;import gbeasts,creatures as CR,wild as WI,wild_b as WB,sprites as SPR
 OPT=dict(goose=(1.35,1.1,.45,.3),crab=(1.9,1.45,.22,.9),boss=(1.9,1.4,.24,.8),moth=(1.7,1.3,.4,.4),leech=(2.0,1.4,.2,.9),knot=(1.9,1.4,.25,.8))
 def creature(nm,f,path):
     o0,o1=CR.stage,CR.spin;CR.stage=lambda c,r,spp,ppu,pad:gstage(c,r,24,ppu,pad);had=set(bpy.data.materials)
-    def sp(*a,**k):v,s,r,c=OPT.get(nm,(1.9,1.35,.3,.6));paint_up(set(bpy.data.materials)-had,v,s,r,c);return o1(*a,**k)
+    def sp(*a,**k):
+        if nm in('crab','goose','moth','leech'):return o1(*a,**k)
+        v,s,r,c=OPT.get(nm,(1.9,1.35,.3,.6));paint_up(set(bpy.data.materials)-had,v,s,r,c);return o1(*a,**k)
     CR.spin=sp;CR.one(nm,f,path);CR.stage,CR.spin=o0,o1
 WOPT=dict(pine=(2.5,1.25,.35,.4),oak=(2.3,1.3,.3,.5),birch=(1.5,1.2,.3,.5),bush=(2.3,1.3,.28,.6),yew=(2.4,1.3,.3,.5),stone=None,copper=None,iron=None,willow=(1.9,1.25,.3,.5),thorn=(1.15,1.2,.4,.3),ironw=(1.9,1.25,.3,.5),silver=None,nacre=None)
 import gtrees as GT

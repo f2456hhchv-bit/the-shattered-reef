@@ -1,34 +1,50 @@
 [
  {
-  "n": "ship0",
-  "c": "gship.py ../out/gsh ship 0"
+  "n": "crab0",
+  "c": "gcreat.py creatures ../out/gcb crab:0,2,4,6,8,10"
  },
  {
-  "n": "ship1",
-  "c": "gship.py ../out/gsh ship 1"
+  "n": "crab1",
+  "c": "gcreat.py creatures ../out/gcb crab:1,3,5,7,9,11"
  },
  {
-  "n": "ship2",
-  "c": "gship.py ../out/gsh ship 2"
+  "n": "goose0",
+  "c": "gcreat.py creatures ../out/gcb goose:0,2,4,6,8,10"
  },
  {
-  "n": "ship3",
-  "c": "gship.py ../out/gsh ship 3"
+  "n": "goose1",
+  "c": "gcreat.py creatures ../out/gcb goose:1,3,5,7,9,11"
  },
  {
-  "n": "navy0",
-  "c": "gship.py ../out/gsh navy 0"
+  "n": "moth0",
+  "c": "gcreat.py creatures ../out/gcb moth:0,2,4,6,8,10"
  },
  {
-  "n": "navy1",
-  "c": "gship.py ../out/gsh navy 1"
+  "n": "moth1",
+  "c": "gcreat.py creatures ../out/gcb moth:1,3,5,7,9,11"
  },
  {
-  "n": "navy2",
-  "c": "gship.py ../out/gsh navy 2"
+  "n": "leech0",
+  "c": "gcreat.py creatures ../out/gcb leech:0,2,4,6,8,10"
  },
  {
-  "n": "navy3",
-  "c": "gship.py ../out/gsh navy 3"
+  "n": "leech1",
+  "c": "gcreat.py creatures ../out/gcb leech:1,3,5,7,9,11"
+ },
+ {
+  "n": "yew",
+  "c": "gcreat.py wild ../out/gwb yew0 yew1 holly0 holly1 myrtle0 myrtle1 kelp0 kelp1"
+ },
+ {
+  "n": "f0",
+  "c": "gcast.py faces ../out/gfb captain pike bassett clinker skerry cupping broad2"
+ },
+ {
+  "n": "f1",
+  "c": "gcast.py faces ../out/gfb nan herdwick hollis hattersley suet loveday"
+ },
+ {
+  "n": "f2",
+  "c": "gcast.py faces ../out/gfb crump dot tuppence guard wick broad1"
  }
 ]

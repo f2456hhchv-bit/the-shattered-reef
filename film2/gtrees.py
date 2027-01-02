@@ -48,6 +48,33 @@ def crystals(s,sd,c,live=True):
     pebble(s*.86,sd,3);r=np.random.default_rng(sd);m=NT('gem');fr=m.n('LayerWeight');m.set(Base_Color=c,Roughness=.06,Coat_Weight=1.,Emission_Color=m.mix(fr.outputs[1],c,tuple(min(1,x+.25) for x in c)),Emission_Strength=.75);L=K.Lot(2);mm=m.m if live else mt((.25,.22,.22),(.42,.38,.36),5.,.3,coat=.5)
     for i in range(10 if live else 6):a=i*2.4;q=.05+.30*(i/10);b=V(cos(a)*q,sin(a)*q-.06,.30-.20*q)*s;h=r.uniform(.42,.78)*(1-q)*(1 if live else .28)*s;d=V(cos(a)*q*1.3,sin(a)*q*1.3-.1,1.);w=(.062+.03*(i%3==0))*s;L.pole(b,b+d*h*.70,w*.9,w,6);L.pole(b+d*h*.70,b+d*h,w,.004,6)
     L.done('cr',mm,.006);live and K.bulb((0,-.4,.65),14,c,.25)
+def yew_(s,sd):
+    """old, dark and low, on a trunk like twisted rope, hung with red berries"""
+    r=np.random.default_rng(sd);L=K.Lot(1);B=mt((.10,.045,.030),(.30,.14,.09),6.,.4,coat=.35,st=(5,5,.7),bump=.03)
+    for j in range(4):a=j*1.57+.4;limb('tk',smooth([(cos(a)*.13*s,sin(a)*.13*s,-.05),(cos(a+.9)*.12*s,sin(a+.9)*.12*s,.45*s),(cos(a+1.6)*.30*s,sin(a+1.6)*.30*s,1.0*s)],16),lin(.15*s,.09*s,16),B,14)
+    C=[((0,0,1.38),.62)]+[((.60*cos(a),.56*sin(a),1.12+.08*sin(a*3)),.42) for a in lin(.3,6.58,8)[:-1]]
+    for c,q in C:c=tuple(np.array(c)*s);q*=s;orb(c,q*.88,mt((.006,.040,.022),rough=.8),(1,1,.82));ball(L,c,q,int(440*(q/.45/s)**2),.150*s,r,.85,.85,.34,-.55)
+    L.done('lf',leafm((.010,.100,.055),(.040,.230,.110)).m,0,True);m=mt((.62,.010,.03),(.94,.06,.06),5.,.12,coat=1.)
+    for i in range(30):a=-pi/2+r.normal(0,1.2);z=r.uniform(.98,1.55);w=(.98 if z<1.3 else .74)*s;orb((cos(a)*w,sin(a)*w*.95,z*s),.050*s,m,seg=12)
+    return 1.
+def herb(n,k):
+    """a knee-high bush: holly or myrtle"""
+    r=np.random.default_rng(n+5);L=K.Lot(1);s=1.+.16*n
+    for c,q in(((0,0,.20),.25),((.17,-.04,.13),.17),((-.17,.02,.14),.18)):c=tuple(np.array(c)*s);q*=s;orb(c,q*.86,mt((.01,.06,.015) if k=='holly' else (.06,.11,.06),rough=.8),(1,1,.85));ball(L,c,q,int((120 if k=='holly' else 190)*(q/.25/s)**2),(.125 if k=='holly' else .088)*s,r,.85,cut=-.3)
+    L.done('lf',leafm(*(((.008,.110,.030),(.040,.290,.075)) if k=='holly' else ((.14,.26,.15),(.34,.50,.30)))).m,0,True)
+    for i in range(16 if k=='holly' else 14):
+        a=-pi/2+r.normal(0,1.1);e=r.uniform(.25,1.3);p=V(cos(a)*.30*cos(e),sin(a)*.27*cos(e),.20+.25*sin(e))*s
+        if k=='holly':orb(tuple(p),.036*s,mt((.70,.010,.02),(.96,.06,.05),5.,.12,coat=1.),seg=12)
+        else:[orb(tuple(p+V(cos(b)*.026,-.01,sin(b)*.026)*s),.021*s,mt((1.,.96,.94),(1.,.86,.90),5.,.3,coat=.6),(1,.6,1),10) for b in lin(0,2*pi,6)[:-1]];orb(tuple(p+V(0,-.022,0)*s),.014*s,mt((1.,.72,.10),rough=.3),seg=8)
+    return 1.25
+def weed(n):
+    """kelp: fat ribbons with bladders, standing up"""
+    r=np.random.default_rng(n+3);m=mt((.08,.16,.012),(.34,.40,.040),5.,.16,coat=1.);o=mt((.55,.42,.06),(.85,.66,.14),5.,.12,coat=1.)
+    for i in range(7+2*n):
+        a=i/(7+2*n)*2*pi+r.normal(0,.2);d=V(cos(a),sin(a)*.8,0);h=r.uniform(.34,.56)*(1+.1*n);e=V(-sin(a),cos(a),0);X=[]
+        for u in lin(0,1,14):c=d*(.05+.20*u+.06*sin(u*6+i))+V(0,0,h*sin(u*1.75));X.append([c+e*v*.058*sin(min(1,u*.9+.12)*2.95)+V(0,0,.012*sin(u*19)*abs(v)) for v in(-1,-.5,0,.5,1)])
+        grid('fr',np.array(X),m,False,1,.014);[orb(tuple(np.array(X[k][2])+d*.02),.026,o,seg=12) for k in(6,10)]
+    return 1.25
 T={}
 for i,(s,sd) in enumerate(((1.,3),(1.22,11),(.88,23))):T[f'pine{i}']=lambda s=s,sd=sd:pine(s,sd)
 for i,(s,sd) in enumerate(((1.,3),(1.14,8))):T[f'oak{i}']=lambda s=s,sd=sd:oak(s,sd);T[f'birch{i}']=lambda s=s,sd=sd:birch(s,sd+2);T[f'bush{i}']=lambda s=s,sd=sd:bush_(s*1.25,sd);T[f'bush{i}x']=lambda s=s,sd=sd:bush_(s*1.25,sd,False);T[f'stone{i}']=lambda s=s,sd=sd:pebble(s,sd)
@@ -57,3 +84,6 @@ for k,c in(('copper',(.98,.42,.12)),('iron',(.72,.13,.06)),('coal',(.05,.05,.06)
 for k,c in(('gstorm',(.10,.45,1.)),('gfire',(1.,.26,.02)),('glight',(1.,.80,.25)),('gblood',(.90,.02,.07))):
     for i,s in enumerate((1.1,1.25)):
         for x in('','x'):T[f'{k}{i}{x}']=lambda s=s,c=c,x=x,i=i:crystals(s,i+5,c,not x)
+
+for i,(s,sd) in enumerate(((1.12,4),(1.28,9))):T[f'yew{i}']=lambda s=s,sd=sd:yew_(s,sd)
+for n in(0,1):T[f'holly{n}']=lambda n=n:herb(n,'holly');T[f'myrtle{n}']=lambda n=n:herb(n,'myrtle');T[f'kelp{n}']=lambda n=n:weed(n)

@@ -4,7 +4,7 @@ import sys,os;from glossmove import *;import gloss as GL
 BL=[False];DK=lambda:mt((.010,.007,.010),rough=.05,coat=1.);HI=lambda:mt((1.,1.,1.),emit=4.)
 def eyes(x,y,z,s=1.,iris=(.16,.07,.025),lid=SKIN,white=(.94,.93,.90),turn_=0.):
     if BL[0]:
-        m=mt(tuple(c*.8 for c in lid),lid,5.,.3,coat=.5);k=mt(tuple(c*.25 for c in lid))
+        m=mt(tuple(c*.8 for c in lid),lid,5.,.3,coat=.5,bump=.0015);k=mt(tuple(c*.25 for c in lid))
         for g in(-1,1):orb((g*x,y,z),.072*s,m,(.92,.55,1.08));tube('ld',np.array([(g*x+.058*s*sin(t),y-.041*s-.002,z-.020*s-.018*s*cos(t)) for t in lin(-1.3,1.3,12)]),.0055*s,k)
         return
     w=mt(white,rough=.12,coat=1.);i_=mt(tuple(c*.4 for c in iris),iris,4.,.10,coat=1.);k=DK();h=HI()
