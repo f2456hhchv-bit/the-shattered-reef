@@ -59,22 +59,22 @@ def props(out,names):
         if n in('wreck','barrel','crate'):q.location[2]=-.35 if n=='wreck' else -.14;h=bpy.data.materials.new('hold');h.use_nodes=True;nt=h.node_tree;nt.nodes.clear();o_=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0],o_.inputs[0]);g=mesh('cut',[(-99,-99,0),(99,-99,0),(99,99,0),(-99,99,0)],[[0,1,2,3]],h,False)
         shoot('/tmp/pr.png');a=np.asarray(Image.open('/tmp/pr.png').convert('RGBA')).copy();a[a[...,3]<8]=0;y,x=np.nonzero(a[...,3]);x0,y0=x.min()&~1,y.min()&~1;a=a[y0:(y.max()+2)&~1,x0:(x.max()+2)&~1];Image.fromarray(a).save(f'{out}/{n}.png');json.dump([a.shape[1]/2,a.shape[0]/2,(ox-x0)/2,(oy-y0)/2],open(f'{out}/{n}.json','w'));print(n,a.shape,round(time.time()-t0,1),flush=True)
 def floor(out,only=None):
-    D=maps();Q=D['Q'];X0,Y0,X1,Y1=D['X0'],D['Y0'],D['X1'],D['Y1'];W,H=D['W'],D['H'];s=view(W,H,PX*Q,((X0+X1)/2/PX,-(Y0+Y1)/2/VY,0),20,False);lite(s);s.cycles.max_bounces=4
+    D=maps();Q=D['Q'];X0,Y0,X1,Y1=D['X0'],D['Y0'],D['X1'],D['Y1'];W,H=D['W'],D['H'];s=view(W,H,PX*Q,((X0+X1)/2/PX,-(Y0+Y1)/2/VY,0),12,False);lite(s);s.cycles.max_bounces=4
     res=.085;x=np.arange(X0/PX-1,X1/PX+1,res);yb=np.arange(-Y1/VY-1,-Y0/VY+9,res);X,Y=np.meshgrid(x,yb,indexing='ij');at=lambda A,v,o=1:nd.map_coordinates(np.asarray(A,'f4'),[(v*VY-Y0)*Q-.5,(X*PX-X0)*Q-.5],order=o,mode='nearest')
     dep=nd.gaussian_filter(D['wallH'].astype('f4'),14)/PC;v=-Y.copy()
     for _ in range(25):v=-Y+at(dep,v)*COT
     zf=-at(dep,v);r=np.random.default_rng(3);from land import fast;hi=fast(X,Y,2.2,5,5);lo=fast(X,Y,.35,3,8)
     pool=np.clip(at(nd.gaussian_filter(np.asarray(D['pl'],'f4'),1.5),v),0,1);rp=at(D['n2'],v);d_=at(D['d'],v);ph=at(D['dep'],v)/4.6*1.0+rp*7+hi*1.6;rip=np.sin(ph)*np.clip((rp-.42)*6,0,1)
-    Z=zf+lo*.16+hi*.045+rip*.030-pool*.085
+    Z=zf+lo*.22+hi*.010+nd.gaussian_filter(rip,2.)*.050-pool*.17+.07*np.clip(1-np.abs(pool-.22)/.22,0,1)
     lsd=nd.distance_transform_edt(D['land'])-nd.distance_transform_edt(~D['land']);L=nd.map_coordinates(lsd.astype('f4'),[((-Y)*VY-Y0)*Q-.5,(X*PX-X0)*Q-.5],order=1,mode='nearest')/Q/PX;hh=-zf;k=np.clip((L+.55+hi*.10)/.55,0,1);wal=(hh>.25)*(k>0);top=-.45;Zw=zf+(top-zf)*np.sin(k*math.pi/2)**.7;Z=np.where((k>0)&(hh>.05),np.maximum(Z,Zw),Z);wm=np.clip((Z-zf-.15)/.3,0,1)*(k>0)
-    m=NT('bed');P=m.n('NewGeometry').outputs['Position'];a=m.attr;n=m.noise(2.6,12,.68,P);g=m.noise(30,8,.72,P);c=m.mix(m.ramp(n,.32,.68),(.74,.52,.27),(.93,.73,.44));c=m.mix(m.math('MULTIPLY',m.ramp(g,.52,.70),.45),c,(.66,.42,.20));c=m.mix(m.math('MULTIPLY',a('wet'),.45),c,(.55,.40,.22));w1=m.noise(1.1,10,.7,P);sh=m.mix(m.ramp(w1,.30,.68),(.84,.66,.48),(.97,.86,.70));sh=m.mix(m.math('MULTIPLY',m.ramp(m.noise(7,9,.74,P),.54,.66),.6),sh,(.88,.56,.40));sh=m.mix(a('foot'),sh,(.30,.52,.34));c=m.mix(a('wall'),c,sh);c=m.mix(a('pool'),c,(.02,.52,.58));rg=m.mix(a('pool'),m.mix(a('wall'),(.62,.62,.62),(.45,.45,.45)),(.05,.05,.05))
-    m.set(Base_Color=c,Roughness=rg,Normal=m.bump(m.math('ADD',m.math('MULTIPLY',m.math('ADD',n,m.math('MULTIPLY',g,.4)),m.math('SUBTRACT',1.,a('pool'))),m.math('MULTIPLY',m.math('MULTIPLY',m.noise(9,3,.5,P),a('pool')),.22)),.05,.9))
+    m=NT('bed');P=m.n('NewGeometry').outputs['Position'];a=m.attr;n=m.noise(2.6,12,.68,P);g=m.noise(30,8,.72,P);c=m.mix(m.ramp(n,.32,.68),(.90,.64,.34),(1.,.80,.50));c=m.mix(m.math('MULTIPLY',m.ramp(g,.52,.70),.10),c,(.70,.46,.24));c=m.mix(m.math('MULTIPLY',a('wet'),.20),c,(.55,.40,.22));w1=m.noise(1.1,10,.7,P);sh=m.mix(m.ramp(w1,.30,.68),(.84,.66,.48),(.97,.86,.70));sh=m.mix(m.math('MULTIPLY',m.ramp(m.noise(7,9,.74,P),.54,.66),.6),sh,(.88,.56,.40));sh=m.mix(a('foot'),sh,(.30,.52,.34));c=m.mix(a('wall'),c,sh);c=m.mix(m.math('MULTIPLY',m.ramp(a('pool'),.02,.30),.75),c,(.70,.46,.22));c=m.mix(m.ramp(a('pool'),.25,.5),c,m.mix(m.ramp(a('pool'),.35,1.),(.20,.86,.80),(.01,.42,.62)));rg=m.mix(a('pool'),m.mix(a('wall'),(.48,.48,.48),(.30,.30,.30)),(.05,.05,.05))
+    m.set(Base_Color=c,Roughness=rg,Coat_Weight=m.ramp(a('pool'),.2,.6),Coat_Roughness=.04,Normal=m.bump(m.math('ADD',m.math('MULTIPLY',m.math('ADD',n,m.math('MULTIPLY',g,.4)),m.math('SUBTRACT',1.,a('pool'))),m.math('MULTIPLY',m.math('MULTIPLY',m.noise(9,3,.5,P),a('pool')),.30)),.022,.7))
     o=grid('bed',np.stack([X,Y,Z],-1),m.m)
     for nm,A in dict(pool=np.clip(pool*1.6-.3,0,1)*(1-wm),wall=wm,wet=np.clip(1-(rip*.5+.5)*.5+at(D['dep'],v)/700-.35,0,1),foot=wm*np.clip(1-(Z-zf)/1.1,0,1)).items():q=o.data.attributes.new(nm,'FLOAT','POINT');q.data.foreach_set('value',A.astype('f4').ravel())
     fi=lambda A:(lambda a_,b_:nd.map_coordinates(A,[(a_-x[0])/res,(b_-yb[0])/res],order=1,mode='nearest'));fz,fw,fp,fwall=fi(Z),fi(at(nd.gaussian_filter(np.asarray(D['wd'],'f4'),2),v)),fi(pool),fi(wm);ar=(x[-1]-x[0])*(yb[-1]-yb[0])
-    n_=int(ar*420);bx,by=r.uniform(x[0],x[-1],n_),r.uniform(yb[0],yb[-1],n_);q=(r.random(n_)<fw(bx,by)*1.1)&(fwall(bx,by)<.1);bx,by=bx[q],by[q];nn=len(bx);a_=r.normal(.5,.7,nn);L_=r.uniform(.14,.42,nn);t=np.linspace(0,1,7)[None];C_=np.stack([bx[:,None]+np.cos(a_)[:,None]*L_[:,None]*t+.02*np.sin(t*9+a_[:,None]*9),by[:,None]+np.sin(a_)[:,None]*L_[:,None]*t,0*t+fz(bx,by)[:,None]+.022+.030*np.sin(t*3.1)],-1);g_=NT('weed');hi_=g_.n('HairInfo');g_.set(Base_Color=g_.mix(hi_.outputs['Random'],(.08,.24,.02),(.38,.60,.07)),Roughness=.25);strands('weed',C_,.026,.010,g_.m)
-    S=K.Lot(4);SH=K.Lot(5);n_=int(ar*3.2);bx,by=r.uniform(x[0],x[-1],n_),r.uniform(yb[0],yb[-1],n_);q=(fwall(bx,by)<.05)&(fp(bx,by)<.3);zz=fz(bx,by)
-    for i in np.flatnonzero(q):z=r.uniform(.022,.085)*(1 if r.random()<.9 else 1.9);(S if i%4 else SH).box((bx[i],by[i],zz[i]+z*.2),(z,z*.8,z*.55),K.eul(*r.uniform(-.5,.5,2),r.uniform(0,6)),.2)
+    n_=int(ar*34);bx,by=r.uniform(x[0],x[-1],n_),r.uniform(yb[0],yb[-1],n_);q=(r.random(n_)<fw(bx,by)*1.1)&(fwall(bx,by)<.1);bx,by=bx[q],by[q];nn=len(bx);a_=r.uniform(0,6.28,nn);L_=r.uniform(.35,.85,nn);t=np.linspace(0,1,7)[None];C_=np.stack([bx[:,None]+np.cos(a_)[:,None]*L_[:,None]*t+.02*np.sin(t*9+a_[:,None]*9),by[:,None]+np.sin(a_)[:,None]*L_[:,None]*t,0*t+fz(bx,by)[:,None]+.03+.16*np.sin(t*2.6)],-1);g_=NT('weed');hi_=g_.n('HairInfo');g_.set(Base_Color=g_.mix(hi_.outputs['Random'],(.06,.26,.03),(.34,.62,.08)),Roughness=.16,Coat_Weight=.8);strands('weed',C_,.075,.022,g_.m)
+    S=K.Lot(4);SH=K.Lot(5);n_=int(ar*.9);bx,by=r.uniform(x[0],x[-1],n_),r.uniform(yb[0],yb[-1],n_);q=(fwall(bx,by)<.05)&(fp(bx,by)<.3);zz=fz(bx,by)
+    for i in np.flatnonzero(q):z=r.uniform(.05,.12)*(1 if r.random()<.9 else 1.8);(S if i%4 else SH).box((bx[i],by[i],zz[i]+z*.2),(z,z*.8,z*.55),K.eul(*r.uniform(-.5,.5,2),r.uniform(0,6)),.2)
     S.done('peb',mt((.70,.48,.32),(.95,.78,.58),3.,.3,coat=.5),.014);SH.done('shl',mt((.98,.92,.84),rough=.25,coat=.8),.014);n_=int(ar*.06)
     for i in range(n_):   # starfish
         a0,b0=r.uniform(x[0],x[-1]),r.uniform(yb[0],yb[-1])
@@ -86,5 +86,10 @@ def floor(out,only=None):
         for o in q.children_recursive:o.visible_camera=False
         for o in q.children_recursive:
             if o.type=='LIGHT':o.data.energy=0
-    print('built',flush=True);s.render.image_settings.file_format='PNG';shoot(out);print('floor done',flush=True)
+    print('built',flush=True);s.render.image_settings.file_format='PNG';r_=s.render;r_.use_border=True;r_.use_crop_to_border=True;n=4;I=[]
+    for i in range(n):
+        y1=1-i/n;y0=1-(i+1)/n;r_.border_min_x,r_.border_max_x=0,1;r_.border_min_y,r_.border_max_y=max(0,y0-.01),min(1,y1+.01);shoot(f'{out}.{i}.png');q=Image.open(f'{out}.{i}.png').convert('RGB');I.append((q,round((1-min(1,y1+.01))*H)));print('band',i,q.size,flush=True)
+    o=Image.new('RGB',(W,H))
+    for i,(q,y) in enumerate(I):c=round(i/n*H)-y;o.paste(q.crop((0,c,q.width,q.height)),(0,y+c))
+    o.save(out);print('floor done',o.size,flush=True)
 if __name__=='__main__':floor(ARG[2]) if ARG[1]=='floor' else props(ARG[2],ARG[3:])

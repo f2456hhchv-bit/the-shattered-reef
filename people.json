@@ -1,18 +1,18 @@
 [
  {
-  "n": "knot0",
-  "c": "gcreat.py creatures ../out/gcb knot:0,4,8,12"
+  "n": "act0",
+  "c": "glossstrips.py boy ../out/gboy2 a5.0 a5.4 a5.8 a8.2 a8.6"
  },
  {
-  "n": "knot1",
-  "c": "gcreat.py creatures ../out/gcb knot:1,5,9"
+  "n": "act1",
+  "c": "glossstrips.py boy ../out/gboy2 a5.1 a5.5 a5.9 a8.3 a8.7"
  },
  {
-  "n": "knot2",
-  "c": "gcreat.py creatures ../out/gcb knot:2,6,10"
+  "n": "act2",
+  "c": "glossstrips.py boy ../out/gboy2 a5.2 a5.6 a8.0 a8.4 a8.8"
  },
  {
-  "n": "knot3",
-  "c": "gcreat.py creatures ../out/gcb knot:3,7,11"
+  "n": "act3",
+  "c": "glossstrips.py boy ../out/gboy2 a5.3 a5.7 a8.1 a8.5 a8.9"
  }
 ]

@@ -60,9 +60,16 @@ def figure(pose,look='boy'):
     return root,getattr(pose,'lift',0.)*.8
 SUN=(.55,.42,-.95)
 def bowkit(s,r):
-    g=s.bow;m=mt((.34,.145,.050),(.78,.42,.17),5.,.3,coat=.7);b=s.dr;a=np.linspace(-1,1,21);X=lambda y,z:g+V(0,-y,z);limb('bow',np.array([X(.03-(.15+.10*b)*x*x+.05*x**4,.46*x*(1-.06*b)) for x in a]),.030-.013*np.abs(a),m,12);e=(.03-(.15+.10*b)+.05,.46*(1-.06*b));nk=s.nock;tube('string',np.array([X(e[0],e[1]),nk if b>.05 else X(e[0],0),X(e[0],-e[1])]),.008,mt((1.,.95,.80),rough=.5));gd=GP.GOLD();[orb(tuple(X(e[0],t*e[1])),.026,gd,seg=12) for t in(-1,1)];tube('wr',np.array([X(.03,z) for z in lin(-.07,.07,8)]),.036,mt((.55,.05,.035),(.86,.13,.07),6.,.3,coat=.6))
+    g=s.bow;m=mt((.34,.145,.050),(.78,.42,.17),5.,.3,coat=.7);b=s.dr;a=np.linspace(-1,1,21);ca,sa=cos(.72),sin(.72);X=lambda y,z:g+V(z*sa,-y,z*ca);limb('bow',np.array([X(.03-(.15+.10*b)*x*x+.05*x**4,.46*x*(1-.06*b)) for x in a]),.030-.013*np.abs(a),m,12);e=(.03-(.15+.10*b)+.05,.46*(1-.06*b));nk=s.nock;tube('string',np.array([X(e[0],e[1]),nk if b>.05 else X(e[0],0),X(e[0],-e[1])]),.008,mt((1.,.95,.80),rough=.5));gd=GP.GOLD();[orb(tuple(X(e[0],t*e[1])),.026,gd,seg=12) for t in(-1,1)];tube('wr',np.array([X(.03,z) for z in lin(-.07,.07,8)]),.036,mt((.55,.05,.035),(.86,.13,.07),6.,.3,coat=.6))
     if s.arrow:cylm('ar',nk,g+V(0,-.10,0),.012,mt((.90,.62,.32),rough=.4));cylm('tip',g+V(0,-.10,0),g+V(0,-.19,0),.028,GP.ST(),12,.001);orb(tuple(nk),.026,mt((.95,.20,.10),rough=.4),(.5,1.6,1.),10)
 MV.Bow.kit=bowkit
+def gather(k):
+    """down on her haunches, hand to the ground, and up again with whatever it was"""
+    d=[0.,.45,.85,1.,1.,1.,.85,.5,.2,0.][k];g=[0,0,0,0,.5,1.,1.,.6,.2,0][k];l,r=MV.ST;V3=MV.V3;u=V3(-.14+.08*d,-.30-.22*d,.24-.98*d+.10*g)
+    return MV.Pose((l[0]-1.25*d,l[1]+1.95*d,l[2]+.05*d),(r[0]-.55*d,r[1]+1.85*d,r[2]+.05*d),.04+.62*d,-.25*d,('free',u,(.1,-.4*(1-d)-.25,-1.*d+.6*(1-d)),(.4,-.9,.1),(.9,1.1,.8)),('free',V3(.20,-.26-.05*d,.14-.34*d),(.0,-.9,-.2),(-.4,-.6,.3),(.4,.5,.4)),(0.,.05+.10*d,0.),.3,None)
+_fr=MV.frames
+def frames_():o=_fr();o.update({('a',8,k):(lambda k=k:gather(k)) for k in range(10)});return o
+MV.frames=frames_
 def gstage(cols,rows,spp=24,ppu=65,pad=196,bounce=(.62,.44,.26)):
     """the same sun and sky as the new land"""
     from sprites import stage;s=stage(cols,rows,spp,ppu,pad,bounce)
