@@ -1,18 +1,54 @@
 [
  {
-  "n": "rk0",
-  "c": "gcreat.py wild ../out/gwr copper0 iron0 coal0 silver0 nacre0 gstorm0 gfire0 glight0 gblood0 stone0"
+  "n": "sun-fairweather",
+  "c": "gsunpeople.py all ../out/sun_people fairweather 8"
  },
  {
-  "n": "rk1",
-  "c": "gcreat.py wild ../out/gwr copper0x iron0x coal0x silver0x nacre0x gstorm0x gfire0x glight0x gblood0x stone1"
+  "n": "sun-tilly",
+  "c": "gsunpeople.py all ../out/sun_people tilly 8"
  },
  {
-  "n": "rk2",
-  "c": "gcreat.py wild ../out/gwr copper1 iron1 coal1 silver1 nacre1 gstorm1 gfire1 glight1 gblood1"
+  "n": "sun-pargeter",
+  "c": "gsunpeople.py all ../out/sun_people pargeter 8"
  },
  {
-  "n": "rk3",
-  "c": "gcreat.py wild ../out/gwr copper1x iron1x coal1x silver1x nacre1x gstorm1x gfire1x glight1x gblood1x"
+  "n": "sun-nettlefold",
+  "c": "gsunpeople.py all ../out/sun_people nettlefold 8"
+ },
+ {
+  "n": "sun-barty",
+  "c": "gsunpeople.py all ../out/sun_people barty 8"
+ },
+ {
+  "n": "sun-coyle",
+  "c": "gsunpeople.py all ../out/sun_people coyle 8"
+ },
+ {
+  "n": "sun-lovage",
+  "c": "gsunpeople.py all ../out/sun_people lovage 8"
+ },
+ {
+  "n": "sun-sallow",
+  "c": "gsunpeople.py all ../out/sun_people sallow 8"
+ },
+ {
+  "n": "sun-paintman",
+  "c": "gsunpeople.py all ../out/sun_people paintman 8"
+ },
+ {
+  "n": "sun-paintlady",
+  "c": "gsunpeople.py all ../out/sun_people paintlady 8"
+ },
+ {
+  "n": "sun-like_boy",
+  "c": "gsunpeople.py all ../out/sun_people like_boy 18"
+ },
+ {
+  "n": "sun-like_axolotl",
+  "c": "gsunpeople.py all ../out/sun_people like_axolotl 18"
+ },
+ {
+  "n": "sun-like_octopus",
+  "c": "gsunpeople.py all ../out/sun_people like_octopus 18"
  }
 ]
