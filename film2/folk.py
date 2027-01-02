@@ -62,12 +62,12 @@ def lantern(T):
 V3=MV.V3;MV.TOOLS|=dict(hammer=hammer,lantern=lantern,cutlass=MV.sword)
 def standing(who,k):
     """quiet breathing, eight pictures to a breath"""
-    w=W.CREW[who];br=math.sin(k*math.pi/4);h=w.get('hold');a=lambda g:('free',V3(g*(.236+.004*br+(.05 if w.get('wide') else 0)),-.05,.030+.008*br),(-g*.06,-.30,-1.),(-g,-.12,0.),(.55,.70,.5),(g*(.45 if not w.get('wide') else .58),.55,.15))
-    R=a(-1)
+    w=W.CREW[who];br=math.sin(k*math.pi/4);h=w.get('hold');HA=MV.HANG(br,.34 if w.get('wide') else .17)
+    R=HA
     if h=='hammer':R=('grip',V3(-.285,-.13,.02+.008*br),(.10,-.45,-.92))
     if h=='cutlass':R=('grip',V3(-.285,-.12,.03+.008*br),(-.10,-.55,-.84))
     if h=='lantern':R=('grip',V3(-.27,-.23,.16+.010*br),(.1,-1.,.05))
-    sw=.05*math.sin(k*math.pi/4);p=MV.Pose(*(((-.02,.03,.02),(.02,.03,.02)) if w.get('look',{}).get('dress') else ((-.06,.06,.015),(.04,.04,.015))),.02+.012*br,0.,R,a(1),(sw,.06,0.),0.,wind=.08+.05*br,tool=h);p.blink=k==6;return p
+    sw=.05*math.sin(k*math.pi/4);p=MV.Pose(*(((-.02,.03,.02),(.02,.03,.02)) if w.get('look',{}).get('dress') else ((-.06,.06,.015),(.04,.04,.015))),.02+.012*br,0.,R,HA,(sw,.06,0.),0.,wind=.08+.05*br,tool=h);p.blink=k==6;return p
 def friendly(w):
     """bigger heads, open eyes and a kinder mouth, so a face reads at the size of a thumbnail. And a hat that sits down on the head"""
     if w.get('kind'):return

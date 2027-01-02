@@ -1,5 +1,5 @@
 # everything the player does, as poses: legs, spine, two hands and what is in them.   faces -y, left hand is +x, ground is z=-.82
-import sys;from world2d import *;import crew as W
+import sys,os;from world2d import *;import crew as W
 J_=lambda r,b:r.at(b,r.h[b])      # where a joint is now
 V3=lambda *a:np.array(a,float)
 def nz(a):a=np.asarray(a,float);return a/np.linalg.norm(a)
@@ -16,8 +16,13 @@ class Pose:
             if h is None:continue
             g=1 if sd=='L' else -1
             if h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None,h[4] if len(h)>4 else None)
+            elif h[0]=='swing':s.swing(r,sd,g,*h[1:])
             elif h[0]=='on':s.grip(r,sd,s.held[0]+s.held[1]@V3(*h[1]),s.held[1]@nz(h[2]),None)
             else:_,pos,fwd,palm=h[:4];r.arm(sd,pos,h[5] if len(h)>5 else (g*.62,.42,.20));r.hand(sd,fwd,palm,h[4] if len(h)>4 else s.curlL,.5)
+    def swing(s,r,sd,g,th,bend,out,inn,fist):
+        """an arm as it really hangs: it swings from the shoulder, and the elbow only ever bends forward. th: how far forward the upper arm is, bend: the elbow, out: clear of the coat, inn: the forearm turning in across the body"""
+        r.solve();u,l,w=f'upperarm01.{sd}',f'lowerarm01.{sd}',f'wrist.{sd}';S=r.at(rig._R[u]['parent'],r.h[u]);a=np.linalg.norm(r.h[l]-r.h[u]);b=np.linalg.norm(r.h[w]-r.h[l]);E=S+a*V3(g*math.sin(out),-math.sin(th)*math.cos(out),-math.cos(th)*math.cos(out));q=th+bend;f=V3(-g*math.sin(inn),-math.sin(q)*math.cos(inn),-math.cos(q)*math.cos(inn));W_=E+b*f
+        r.arm(sd,W_,E+(E-(S+W_)/2)*4);r.hand(sd,f,(-g,-.25*fist,-.1),tuple(x+(y-x)*fist for x,y in zip((.45,.60,.45),(1.30,1.55,1.15))),.25+.6*fist)
     def grip(s,r,sd,g,u,pole,edge=None):   # edge: the way the knuckles, and so the blade, must look
         q=1 if sd=='L' else -1;w=np.asarray(g,float);tgt=w-V3(0,-.06,0)
         for _ in range(3):
@@ -74,16 +79,40 @@ def gait(ph,L,st,fr,hh,bob,kick,lift,toe,heel,sp,fly=0.):
     o=[];zmin=[]
     for p in(0.,.5):y,z,w=foot((ph+p)%1.,L,st,fr,hh,kick,lift,toe,heel);o.append((y,z,w));zmin.append(z)
     h=hh+bob*math.cos((ph-st*.5)*4*math.pi);return [leg2(y,h-z,w,sp) for y,z,w in o],max(0,h-hh)*fly
-def swing_(g,sw,wide,y0,z0,amp,up,bend):   # an arm, forward when sw is up
-    f=max(0,sw);b=max(0,-sw);return ('free',V3(g*(wide-.055*f+.010*b),y0-amp*sw,z0+up*f+up*.25*b),(-g*(.10+.25*f*bend),-.35-.5*bend*(.5+f),-1.+bend*(.75+.55*f)),(-g,-.10,0.),(.75+.5*bend,1.0+.3*bend,.7+.2*bend),(g*.40,.62,.10))
-def run(ph):
-    lg,fl=gait(ph,2.15,.36,-.32,.768,.022,.24,.08,.95,.10,.01,.6);S=math.sin((ph+.03)*2*math.pi);C_=math.cos((ph+.03)*2*math.pi)
-    p=Pose(lg[0],lg[1],.17,.24*C_,swing_(-1,C_,.215,-.10,.20,.215,.13,1.),swing_(1,-C_,.215,-.10,.20,.215,.13,1.),(0.,-.08,0.),C_*.85,wind=.6,roll=.03*S);p.lift=fl;return p
-def walk(ph):
-    lg,fl=gait(ph,1.08,.62,-.285,.793,.010,.070,.02,.72,.26,.01);C_=math.cos((ph+.03)*2*math.pi);S=math.sin((ph+.03)*2*math.pi)
-    return Pose(lg[0],lg[1],.045,.11*C_,swing_(-1,C_,.235,-.035,.045,.135,.045,.12),swing_(1,-C_,.235,-.035,.045,.135,.045,.12),(0.,.05,0.),C_*.50,wind=.25,roll=.022*S)
+def jog(sw):f=.5+.5*sw;return ('swing',-.30+.46*sw,1.38+.20*f,.20,.12+.30*f,1.)          # sw: 1 fully forward, -1 fully back
+def stroll(sw):f=max(0.,sw);return ('swing',-.02+.30*sw,.16+.20*(.5+.5*sw)**1.5,.17,.10+.08*f,.25)
+HANG=lambda b=0.,out=.17:('swing',.03+.01*b,.24+.03*b,out,.10,.25)
+import json as _js;_MOC={}
+def moc(nm,ph):
+    """one moment of a recorded stride"""
+    if nm not in _MOC:_MOC[nm]={k:np.array(v) for k,v in _js.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f'moc_{nm}.json'))).items()}
+    M=_MOC[nm];x=(ph%1)*32;a=int(x)%32;f=x-int(x);o={}
+    for k,v in M.items():
+        if k in('len','t'):continue
+        q=v[a]*(1-f)+v[(a+1)%32]*f;o[k]=q/np.linalg.norm(q) if k not in('lo','hip') else q
+    return o
+class Moc(Pose):
+    """a person moving as somebody really moved. legs, feet, back, shoulders and arms all follow the recording"""
+    def __init__(s,nm,ph,out=.10,lean=.04,**k):
+        m=s.m=moc(nm,ph);yaw=lambda v:math.atan2(v[1],v[0]);tw=yaw(m['sl'])-0*yaw(m['hl']);s.out=out;s.extra=k
+        Pose.__init__(s,(0,0,0),(0,0,0),lean,tw*.9,None,None,(0.,-.02,-tw*.5),(m['thR'][1]-m['thL'][1])*.72,wind=.25 if nm=='walk' else .6,roll=-m['sl'][2]*.6);s.lift=max(0,float(m['lo'])*.756-.02)
+    def __call__(s,r,t):
+        m=s.m;s.held=None;r.turn('spine05',rig.rot((0,0,1),s.twist*.5)@rig.rot((1,0,0),s.lean*.6));r.turn('spine02',rig.rot((0,0,1),s.twist*.6)@rig.rot((0,1,0),s.roll));r.solve()
+        def aim(b,c,d):pr=r.G[rig._R[b]['parent']][0];v=r.h[c]-r.h[b];v=pr@v;R=rig.align(v,np.asarray(d,float))@pr;r.L[b]=pr.T@R;r.solve()
+        for sd in 'LR':aim('upperleg01.'+sd,'lowerleg01.'+sd,m['th'+sd]);aim('lowerleg01.'+sd,'foot.'+sd,m['sh'+sd]);aim('foot.'+sd,'toe1-1.'+sd,m['ft'+sd])
+        fist=.12 if s.wind<.4 else .85
+        for sd in 'LR':
+            g=1 if sd=='L' else -1;h=s.R if sd=='R' else s.L
+            if h is not None:
+                if h[0]=='grip':s.grip(r,sd,h[1],nz(h[2]),h[3] if len(h)>3 else None,h[4] if len(h)>4 else None)
+                else:_,pos,fwd,palm=h[:4];r.arm(sd,pos,(g*.62,.42,.20));r.hand(sd,fwd,palm,h[4] if len(h)>4 else s.curlL,.5)
+                continue
+            u,l,w=f'upperarm01.{sd}',f'lowerarm01.{sd}',f'wrist.{sd}';S=r.at(rig._R[u]['parent'],r.h[u]);a=np.linalg.norm(r.h[l]-r.h[u]);b=np.linalg.norm(r.h[w]-r.h[l])
+            ua=m['ua'+sd]+V3(g*s.out,0,0);ua/=np.linalg.norm(ua);fa=m['fa'+sd]+V3(g*s.out*.4,0,0);fa/=np.linalg.norm(fa);E=S+a*ua;W_=E+b*fa;r.arm(sd,W_,E+(E-(S+W_)/2)*6);r.hand(sd,fa,(-g,-.2,-.1),tuple(x+(y-x)*fist for x,y in zip((.15,.35,.25),(1.35,1.60,1.20))),.05+.85*fist)
+run=lambda ph,**k:Moc('run',ph,.12,.12,**k)
+walk=lambda ph,**k:Moc('walk',ph,.10,.03,**k)
 def stand(k):
-    b=math.sin(k*math.pi/2);a=lambda g:('free',V3(g*(.236+.004*b),-.045,.030+.008*b),(-g*.06,-.30,-1.),(-g,-.12,0.),(.55,.70,.5),(g*.45,.55,.15));return Pose((-.06,.06,.015),(.05,.05,.015),.02+.012*b,0.,a(-1),a(1),(.05*b,.06,0.),.0,wind=.08+.06*b)
+    b=math.sin(k*math.pi/2);return Pose((-.06,.06,.015),(.05,.05,.015),.02+.012*b,0.,HANG(b),HANG(b),(.05*b,.06,0.),.0,wind=.08+.06*b)
 ST=((-.34,.34,.06),(.20,.24,.08))      # feet set, left foot forward
 def chop(k,tool,two):
     u_,g_,tw,ln,hp=[x if len(x)>1 else float(x[0]) for x in keys([(0,(-.05,-.35,1.),(-.13,-.30,.34),-.15,.02,.06),(2,(-.25,.95,.60),(-.17,.00,.72),-.50,-.10,.02),(4,(.0,-.35,.95),(-.07,-.34,.66),.00,.06,.06),(5,(.12,-1.,.10),(.02,-.48,.26),.35,.24,.12),(7,(.16,-.80,-.55),(.06,-.44,.02),.48,.34,.16),(9,(.05,-.75,.60),(-.07,-.36,.18),.10,.12,.08)],k)[0:5]]
