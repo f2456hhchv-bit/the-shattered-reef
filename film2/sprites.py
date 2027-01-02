@@ -1,12 +1,20 @@
 # every facing of one pose in one picture, then cut into the game's own strips.  cell(): 144 px a cell, feet at (72,116), 65 px to a pace
 import sys;from world2d import *
 PPU=65;CELL=144;OXY=(72,116);PAD=196
-def stage(cols,rows,spp=40,ppu=PPU,pad=PAD,gain=.55):
-    w,h=cols*pad,rows*pad;s=view(w,h,ppu,(0,0,0),spp,True);s.render.resolution_x,s.render.resolution_y=w,h
-    # key from the same side as the land's sun, a strong sky to lift the shadows, and a rim behind to cut people out of the grass
-    light(s,4.3,(1.,.86,.68),(.40,.50,.66),.85)
-    for e,c,d in((1.5,(.62,.80,1.),(-.35,-.85,-.38)),(.7,(1.,.80,.60),(-.1,.9,-.45))):l=bpy.data.lights.new('r','SUN');l.energy=e;l.color=c;l.angle=.3;link(bpy.data.objects.new('r',l)).rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler()
-    s.view_settings.exposure=gain;s.view_settings.look='AgX - Medium High Contrast';s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG';return s
+def stage(cols,rows,spp=40,ppu=PPU,pad=PAD,ground=(.050,.062,.022)):
+    """lit by exactly what lights the land: the same sun, the same sky, and light coming back up off the grass"""
+    w,h=cols*pad,rows*pad;s=view(w,h,ppu,(0,0,0),spp,True);s.render.resolution_x,s.render.resolution_y=w,h;light(s,3.6);s.view_settings.exposure=.70;s.cycles.max_bounces=4
+    m=NT('bounce');m.set(Base_Color=ground,Roughness=1.);f=mesh('bounce',[(-99,-99,0),(99,-99,0),(99,99,0),(-99,99,0)],[[0,1,2,3]],m.m,False);f.visible_camera=False
+    s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG';return s
+def shade(path,n,cols,pad,oxy,ppu=32.5,spp=14):
+    """the same figures again, but only the shadows they throw on the ground"""
+    s=bpy.context.scene;rows=-(-n//cols);w,h=cols*pad,rows*pad;s.render.resolution_x,s.render.resolution_y=w,h;s.camera.data.ortho_scale=max(w,h)/ppu;s.cycles.samples=spp;E=[o for o in bpy.data.objects if o.name.split('.')[0]=='in']
+    for i,e in enumerate(sorted(E,key=lambda o:o['i'])):px=(i%cols)*pad+oxy[0];py=(i//cols)*pad+oxy[1];e.location=((px-w/2)/ppu,-(py-h/2)/ppu/math.sin(PITCH),0)
+    f=bpy.data.objects['bounce'];f.visible_camera=True;f.is_shadow_catcher=True
+    for o in bpy.data.objects:
+        if o is not f and o.type in('MESH','CURVE','CURVES'):o.visible_camera=False
+        if o.type=='LIGHT' and o.data.type!='SUN':o.data.energy=0
+    s.cycles.max_bounces=0;shoot(path)
 def spot(i,cols,rows,ppu=PPU,pad=PAD,oxy=OXY,cell=CELL):
     """where on the ground cell i's origin is"""
     px=(i%cols)*pad+(pad-cell)/2+oxy[0];py=(i//cols)*pad+(pad-cell)/2+oxy[1];return ((px-cols*pad/2)/ppu,-(py-rows*pad/2)/ppu/math.sin(PITCH))
@@ -18,7 +26,7 @@ def spin(root,lift,n,cols,rows,sc,**k):
         col.objects.link(o)
     root.location=(0,0,lift*sc);root.scale=(sc,)*3
     for i in range(n):
-        e=bpy.data.objects.new('in',None);e.instance_type='COLLECTION';e.instance_collection=col;x,y=spot(i,cols,rows,**k);e.location=(x,y,0);e.rotation_euler=(0,0,i/n*2*math.pi);bpy.context.scene.collection.objects.link(e)
+        e=bpy.data.objects.new('in',None);e['i']=i;e.instance_type='COLLECTION';e.instance_collection=col;x,y=spot(i,cols,rows,**k);e.location=(x,y,0);e.rotation_euler=(0,0,i/n*2*math.pi);bpy.context.scene.collection.objects.link(e)
     return col
 def shoot(path):
     s=bpy.context.scene;s.render.filepath=path;bpy.ops.render.render(write_still=True)
