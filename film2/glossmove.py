@@ -54,7 +54,7 @@ def figure(pose,look='boy'):
     bpy.context.view_layer.update();mid=set(bpy.data.objects);K_['head']();hd=link(bpy.data.objects.new('hd',None));bpy.context.view_layer.update()
     for o in set(bpy.data.objects)-mid-{hd}:
         if o.parent is None:o.parent=hd
-    nk=Rc@V(0,0,.90-U)+base;hc=nk+Rh@V(0,0,.255);M4=np.eye(4);M4[:3,:3]=Rh;M4[:3,3]=hc;hd.matrix_world=Matrix(M4.tolist());root=link(bpy.data.objects.new('hero',None));bpy.context.view_layer.update()
+    nk=Rc@V(0,0,.90-U)+base;hc=nk+Rh@V(0,0,.232);M4=np.eye(4);M4[:3,:3]=Rh;M4[:3,3]=hc;hd.matrix_world=Matrix(M4.tolist());root=link(bpy.data.objects.new('hero',None));bpy.context.view_layer.update()
     for o in set(bpy.data.objects)-before-{root}:
         if o.parent is None:o.parent=root
     return root,getattr(pose,'lift',0.)*.8
