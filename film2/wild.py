@@ -32,7 +32,8 @@ def ore(kind,p,rich):
     K.rocks(p);r=np.random.default_rng(p[6]);from mathutils.bvhtree import BVHTree
     if rich:
         c={'copper':(.62,.235,.080),'iron':(.36,.050,.022),'coal':(.012,.012,.015)}[kind];m=metal('ore',c,.28 if kind=='copper' else .5)
-        if kind=='coal':q=NT('coal');q.set(Base_Color=c,Roughness=.16,Coat_Weight=.6,Coat_Roughness=.1);m=q.m;L=K.Lot(4);bpy.context.view_layer.update()
+        if kind=='coal':q=NT('coal');q.set(Base_Color=c,Roughness=.16,Coat_Weight=.6,Coat_Roughness=.1);m=q.m
+        L=K.Lot(4);bpy.context.view_layer.update()
         for o in [o for o in bpy.data.objects if o.type=='MESH' and len(o.data.vertices)>2000]:
             M=o.matrix_world;bt=BVHTree.FromPolygons([tuple(M@v.co) for v in o.data.vertices],[f.vertices[:] for f in o.data.polygons]);c0=M.translation;R=max((M@v.co-c0).length for v in o.data.vertices)
             for _ in range(5):   # seams of it, lumpy, running across the faces
