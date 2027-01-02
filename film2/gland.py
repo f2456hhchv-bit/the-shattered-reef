@@ -83,12 +83,21 @@ def offdeck(S):
         u,v=t['x']/PX,t['y']/VY;a,c=(u+v)*R2,(v-u)*R2
         return all(math.hypot(max(abs(a-A)-ha,0),max(abs(c-C)-hc,0))>.55+1.25*t['p'][0]/100 for A,C,ha,hc in S.j['docks'])
     S.j['list']=[t for t in S.j['list'] if ok(t)]
+def spaced(S):
+    """rocks don't queue up in lines, sit on a path or lean on a house. the biggest stay"""
+    W=dict([(k,1.9) for k in(0,1,9,23,13,17,18,19,20)]+[(k,.8) for k in(8,11,12,14,15,16,21,22,25,27,5)]);r=lambda t:1.25*t['p'][0]/100;keep=[];drop=[];g=S.path.shape
+    hs=[(t['x']/PX,t['y']/VY,W.get(t['t'],.8)*max(.6,min(2.,(t['p'][0] or 100)/100))) for t in S.j['list'] if t['t']!=7]
+    for t in sorted((t for t in S.j['list'] if t['t']==7),key=lambda t:-t['p'][0]):
+        u,v,R=t['x']/PX,t['y']/VY,r(t);i0,i1,j0,j1=[int(np.clip(q,0,g[0]-1)) for q in((t['y']-R*.7*VY)/4,(t['y']+R*.7*VY)/4+1,(t['x']-R*.8*PX)/4,(t['x']+R*.8*PX)/4+1)]
+        if ((S.path[i0:i1,j0:j1]<.1)&(S.land[i0:i1,j0:j1]>0)).any() or any(math.hypot(u-a,v-b)<R+c for a,b,c in hs) or any(math.hypot(u-k['x']/PX,v-k['y']/VY)<1.15*(R+r(k)) for k in keep):drop.append(t)
+        else:keep.append(t)
+    i={id(t) for t in drop};S.j['list']=[t for t in S.j['list'] if id(t) not in i];return drop
 def lifted(*a):
     b=set(bpy.data.objects);decks(*a)
     for o in bpy.data.objects:
         if o not in b:o.location[2]+=.14
 def gdraw(name,X0,Y0,W,H,spp,out,z=2,things=True,lay=False):
-    t0=time.time();S=Land(name);S.j['list']=[dict(t,p=[t['p'][0]*(1.35+.9*float(hsh(t['x'],t['y'],8)))]+t['p'][1:]) if t['t']==7 else t for t in S.j['list'] if t['t']!=7 or hsh(t['x'],t['y'],7)<.26];offdeck(S);S.trees=json.load(open('/home/claude/reef/maker/'+('' if name=='little' else 'big/')+'island.json' if os.path.exists('/home/claude/reef/maker/island.json') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'land3d',name+'_ents.json')))['ents'];s=view(int(W*z),int(H*z),PX*z,((X0+W/2)/PX,-(Y0+H/2)/VY,0),spp,True);light(s,3.55,(1.,.86,.62),(.42,.60,1.),.44);o=bpy.data.objects['s'];o.rotation_euler=Vector(SUN).to_track_quat('-Z','Y').to_euler();o.data.angle=.10;s.view_settings.view_transform='Standard';s.view_settings.look='None';s.view_settings.exposure=0;s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG'
+    t0=time.time();S=Land(name);S.j['list']=[dict(t,p=[t['p'][0]*(1.35+.9*float(hsh(t['x'],t['y'],8)))]+t['p'][1:]) if t['t']==7 else t for t in S.j['list'] if t['t']!=7 or hsh(t['x'],t['y'],7)<.26];offdeck(S);spaced(S);S.trees=json.load(open('/home/claude/reef/maker/'+('' if name=='little' else 'big/')+'island.json' if os.path.exists('/home/claude/reef/maker/island.json') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'land3d',name+'_ents.json')))['ents'];s=view(int(W*z),int(H*z),PX*z,((X0+W/2)/PX,-(Y0+H/2)/VY,0),spp,True);light(s,3.55,(1.,.86,.62),(.42,.60,1.),.44);o=bpy.data.objects['s'];o.rotation_euler=Vector(SUN).to_track_quat('-Z','Y').to_euler();o.data.angle=.10;s.view_settings.view_transform='Standard';s.view_settings.look='None';s.view_settings.exposure=0;s.render.image_settings.color_mode='RGBA';s.render.image_settings.file_format='PNG'
     S,fz,(x,y)=gbuild(S,X0,Y0,W,H,.034 if z>=1 else .075);print('land',round(time.time()-t0,1),flush=True)
     if things:had=set(bpy.data.materials);lifted(S,X0,Y0,W,H);put(S,X0,Y0,W,H,fz);paint_up(set(bpy.data.materials)-had,2.7,1.42,.32,.6)
     hx=np.linspace(x[0]-9,x[-1]+9,150);hy=np.linspace(y[0]-9,y[-1]+9,220);A,B=np.meshgrid(hx,hy,indexing='ij');sd=np.clip(S.at(S.sand,A,-B)*3-.6,0,1)*(S.at(S.S,A,-B)<.55);zz=SEA+(SEA*-1-.045)*GF(sd,1.)*(S.at(S.S,A,-B)<.9);h=bpy.data.materials.new('hold');h.use_nodes=True;nt=h.node_tree;nt.nodes.clear();o_=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0],o_.inputs[0]);sea=grid('sea',np.stack([A,B,zz],-1),h);sea.visible_shadow=False;sea.visible_diffuse=False;sea.visible_glossy=False
