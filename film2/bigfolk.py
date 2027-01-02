@@ -50,7 +50,7 @@ def spare_arms(t,r):
     R_,T_=r.G['spine01'];body=lambda X:np.asarray(X,float)@R_.T+T_;lo=min((min((o.matrix_world@Vector(c))[2] for c in o.bound_box) for o in bpy.data.objects if o.name.split('.')[0]=='boot' or o.name.startswith('boot')),default=T_[2]-1.25);q=F.PH
     for s in(-1,1):
         for i,(e,zz,out) in enumerate(((.62,.44,.47),(-.02,.30,.53))):
-            w=.030*math.sin(q+i*1.7+s);E=V(s*out,-.20,zz+.10+w+(.16 if i==0 else -.06));P=[V(s*.10,.05,.36-.14*i),V(s*.26,.06,.40-.18*i),V(s*(out*.80),-.02,.26-.17*i+.5*w),V(s*(out+.05),-.14,zz-.10+w),E];P=body(P);p,d,u=tentacle(P,.058,(-s,-.3,.4));dz=V(s*.42,-.62,.52 if i==0 else .25);dz/=np.linalg.norm(dz);y=np.cross(dz,V(s,0,0));y/=np.linalg.norm(y);x=np.cross(y,dz);M_=np.stack([x,y,dz],1);MV.sword(lambda X,M_=M_,p=p:np.asarray(X,float)@M_.T*.66+p)
+            w=.030*math.sin(q+i*1.7+s);E=V(s*out,-.20,zz+.10+w+(.16 if i==0 else -.06));P=[V(s*.10,.05,.36-.14*i),V(s*.26,.06,.40-.18*i),V(s*(out*.80),-.02,.26-.17*i+.5*w),V(s*(out+.05),-.14,zz-.10+w),E];P=body(P);p,d,u=tentacle(P,.058,(-s,-.3,.4));dz=V(s*.42,-.62,.18 if i==0 else .05);dz/=np.linalg.norm(dz);y=np.cross(dz,V(s,0,0));y/=np.linalg.norm(y);x=np.cross(y,dz);M_=np.stack([x,y,dz],1);MV.sword(lambda X,M_=M_,p=p:np.asarray(X,float)@M_.T*.66+p)
     for i in range(7):   # and she walks on the rest
         a=-math.pi/2+(i-3)*.80;c,d=math.cos(a),math.sin(a);w=.03*math.sin(q+i*2);tentacle([(c*.10,d*.08,lo+.34),(c*.20,d*.18,lo+.13),(c*.32,d*.30,lo+.040),(c*(.44+w),d*(.42+w),lo+.045),(c*(.50+w)-d*.07,d*(.48+w)+c*.07,lo+.075),(c*(.45+w)-d*.11,d*(.43+w)+c*.11,lo+.120)],.062,(0,0,-1),'leg')
 F.PH=0.
