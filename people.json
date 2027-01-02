@@ -1,50 +1,50 @@
 [
  {
-  "n": "gfx-weapon9",
-  "c": "gforge.py ../out/sun_forge weapon 9 1"
+  "n": "dz0",
+  "c": "gdaisy.py ../out/daisy 0 1"
  },
  {
-  "n": "gfx-weapon19",
-  "c": "gforge.py ../out/sun_forge weapon 19 1"
+  "n": "dz1",
+  "c": "gdaisy.py ../out/daisy 2 3"
  },
  {
-  "n": "gfx-weapon29",
-  "c": "gforge.py ../out/sun_forge weapon 29 1"
+  "n": "dz2",
+  "c": "gdaisy.py ../out/daisy 4 5"
  },
  {
-  "n": "gfx-weapon39",
-  "c": "gforge.py ../out/sun_forge weapon 39 1"
+  "n": "dz3",
+  "c": "gdaisy.py ../out/daisy 6 7"
  },
  {
-  "n": "gfx-relic0",
-  "c": "gforge.py ../out/sun_forge relic 0 1"
+  "n": "dz4",
+  "c": "gdaisy.py ../out/daisy 8 9"
  },
  {
-  "n": "gfx-relic4",
-  "c": "gforge.py ../out/sun_forge relic 4 1"
+  "n": "dz5",
+  "c": "gdaisy.py ../out/daisy 10 11"
  },
  {
-  "n": "gfx-relic8",
-  "c": "gforge.py ../out/sun_forge relic 8 1"
+  "n": "dz6",
+  "c": "gdaisy.py ../out/daisy 12 13"
  },
  {
-  "n": "gfx-relic12",
-  "c": "gforge.py ../out/sun_forge relic 12 1"
+  "n": "dz7",
+  "c": "gdaisy.py ../out/daisy 14 15"
  },
  {
-  "n": "gfx-relic16",
-  "c": "gforge.py ../out/sun_forge relic 16 1"
+  "n": "dz8",
+  "c": "gdaisy.py ../out/daisy 16 17"
  },
  {
-  "n": "gfx-relic20",
-  "c": "gforge.py ../out/sun_forge relic 20 1"
+  "n": "dz9",
+  "c": "gdaisy.py ../out/daisy 18 19"
  },
  {
-  "n": "gfx-icons",
-  "c": "gforgekit.py one ../out/sun_icons mirroroyster wishbone salt"
+  "n": "dz10",
+  "c": "gdaisy.py ../out/daisy 20 21"
  },
  {
-  "n": "gfx-t",
-  "c": "gsunprops.py one ../out/sun_things tamarisk1 gorse0 gorse1 grave0 grave1 grave2"
+  "n": "dz11",
+  "c": "gdaisy.py ../out/daisy 22"
  }
 ]

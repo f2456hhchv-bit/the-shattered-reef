@@ -29,8 +29,8 @@ def head(ear=0.,mouth=0.,shut=False,look=0.):
         clay([(ell(tuple(a_),tuple(b_)),CH,.030) for i,(a_,b_) in enumerate(zip(q,R[:]))],coat,None,k=3.2,res=.0066,name='ear');orb(tuple(q[2]+V(s*.004,-.046,-.022)),.027,mt(tuple(.8*x for x in PK),PK,6.,.4,coat=.3),(.95,.55,.8))
         p=V(s*.060,-.103,.040)
         if shut:tube('lid',np.array([p+V(s*.0+.044*cos(t),-.040-.012*sin(t),-.006-.022*sin(t)) for t in lin(0,pi,14)]),.0085,mt((.045,.014,.010),rough=.4));continue
-        r=.054;u=V(s*.44,-1,.30);u/=np.linalg.norm(u);e=V(look*.012,0,0);a_=mt((.44,.160,.024),(.52,.195,.030),3.,.08,coat=1.,bump=0.)
-        orb(tuple(p+V(0,.012,0)),1.10*r,mt((.24,.080,.048),(.27,.095,.058),3.,.4,coat=.3),(1,.92,1));orb(tuple(p+V(s*.006,.001,-.004)),r,mt((.95,.92,.86),rough=.1,coat=1.),(1,.90,1));orb(tuple(p+u*r*.13+e),.985*r,a_,(1,.96,1));orb(tuple(p+u*r*.50+e),.72*r,mt((.020,.008,.004),rough=.06,coat=1.),(1,.80,1));orb(tuple(p+u*r*.96+e+V(.014,0,.018)),.19*r,HI(),(1,.8,1),12);orb(tuple(p+u*r*.98+e+V(-.013,0,-.013)),.075*r,HI(),seg=8)
+        r=.054;u=V(s*.44,-1,.30);u/=np.linalg.norm(u);e=V(look*.012,0,0);a_=mt((.36,.120,.016),(.43,.150,.020),3.,.08,coat=1.,bump=0.)
+        orb(tuple(p+V(0,.012,0)),1.10*r,mt((.24,.080,.048),(.27,.095,.058),3.,.4,coat=.3),(1,.92,1));orb(tuple(p+V(s*.006,.001,-.004)),r,mt((.95,.92,.86),rough=.1,coat=1.),(1,.90,1));orb(tuple(p+u*r*.13+e),.985*r,a_,(1,.96,1));orb(tuple(p+u*r*.56+e),.645*r,mt((.020,.008,.004),rough=.06,coat=1.),(1,.80,1));orb(tuple(p+u*r*.98+e+V(.011,0,.014)),.13*r,HI(),(1,.8,1),12)
 def leg(a,k,b,tan_,coat,s,front):
     """shoulder, knee, paw"""
     P=smooth([a,k,b],12);limb('l1',P[:7],lin(.062,.047,7),coat,16);limb('l2',P[5:],lin(.0480,.041,7),tan_,16);orb(tuple(b+V(0,-.022,.002)),.053,tan_,(1,1.30,.72));[orb(tuple(b+V(x,-.078,-.014)),.0115,mt((.030,.018,.016),rough=.25,coat=1.),(.8,1.3,.8),10) for x in(-.026,0,.026)]
@@ -54,10 +54,10 @@ def daisy(f):
     if f in(19,20):      # curled up tight, nose to tail
         n=13;A=lin(-1.55,2.95,n);br=1+.035*k;P=np.stack([.178*np.cos(A),.165*np.sin(A)+.06,0*A+.120*br],1);R=np.interp(lin(0,1,n),[0,.2,.5,.8,1],[.112,.132,.138,.140,.118])*br;o=V(0,0,.12)
         pt=lambda v,nn,c:np.array(c,float)*(1+.55*ss(nn[:,2],.25,.95))[:,None]
-        clay([(cap(tuple(P[i]-o),tuple(P[i+1]-o),R[i],R[i+1]),CH,.03) for i in range(n-1)]+[(ell((-.165,-.02,.012),(.100,.135,.108)),CH,.05),(ell((.095,-.115,-.010),(.090,.085,.085)),CH,.05)],coat,pt,at=(0,0,.12),k=2.6,res=.0072)
+        clay([(cap(tuple(P[i]-o),tuple(P[i+1]-o),R[i],R[i+1]),CH,.03) for i in range(n-1)]+[(ell((-.005,.055,-.010),(.150,.140,.108)),CH,.05),(ell((-.172,.020,.072),(.085,.118,.105)),CH,.018),(ell((.138,-.050,.066),(.080,.098,.098)),CH,.018),(ell((.02,.215,.01),(.150,.070,.100)),CH,.05)],coat,pt,at=(0,0,.12),k=2.6,res=.0072)
         N0=V(.055,-.150,.165);hp_=V(-.035,-.225,.205);rd=mt((.60,.025,.018),(.96,.12,.06),4.,.18,coat=1.);d=hp_-N0;d/=np.linalg.norm(d);c0=N0+d*.012;e1=np.cross(d,V(0,0,1));e1/=np.linalg.norm(e1);e2=np.cross(e1,d);tube('col',np.array([c0+e1*.116*cos(t)+e2*.116*sin(t) for t in lin(0,2*pi,41)[:-1]]),.022,rd,True)
         grp(lambda:head(.06,0,True),hp_,(.16,-.10,-.78))
-        for q,y_ in((V(-.060,-.300,.034),.9),(V(-.255,-.135,.034),.35)):      # a front paw under the chin, a back paw beside the nose
+        for q,y_ in((V(-.005,-.372,.034),.45),(V(-.255,-.135,.034),.35)):      # a front paw under the chin, a back paw beside the nose
             w_=V(sin(y_)*-1,-cos(y_),0)*.5;limb('pw',np.array([q-w_*.20+V(0,0,.035),q-w_*.08+V(0,0,.008),q]),[.050,.046,.044],tan,16);orb(tuple(q+w_*.05),.054,tan,(1,1.1,.74));[orb(tuple(q+w_*.150+V(w_[1]*x*2,-w_[0]*x*2,-.012)),.0115,mt((.030,.018,.016),rough=.25,coat=1.),(.9,1.1,.8),10) for x in(-.022,0,.022)]
         limb('tl',smooth([P[-1]+V(0,0,-.03),P[-1]+V(-.10,-.10,-.06),V(-.290,-.17,.040),V(-.20,-.345,.034),V(-.04,-.395,.030)],18),lin(.042,.0115,18),cm,14);return
     at=V(0,0,z);nk=ch+V(0,-.045,.055);Q=smooth([hp+V(0,.055,-.005),hp,mid,ch,ch+V(0,-.060,.015)],13);R=np.interp(lin(0,1,13),[0,.22,.5,.78,1],[.088,.128,.116,.146,.108])
