@@ -1,42 +1,62 @@
 [
  {
-  "n": "sunc-turncoat0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:0,1,2,3,4"
+  "n": "sunb-welcome",
+  "c": "gsunhomes.py one ../out/sun_homes welcome"
  },
  {
-  "n": "sunc-turncoat1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:5,6,7,8,9"
+  "n": "sunb-sallows",
+  "c": "gsunhomes.py one ../out/sun_homes sallows"
  },
  {
-  "n": "sunc-turncoat2",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:10,11,12,13"
+  "n": "sunb-bandstand",
+  "c": "gsunhomes.py one ../out/sun_homes bandstand"
  },
  {
-  "n": "sunc-kilncrab0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:0,1,2,3"
+  "n": "sunb-pinkhouse",
+  "c": "gsunhomes.py one ../out/sun_homes pinkhouse"
  },
  {
-  "n": "sunc-kilncrab1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:4,5,6,7"
+  "n": "sunb-minthouse",
+  "c": "gsunhomes.py one ../out/sun_homes minthouse"
  },
  {
-  "n": "sunc-kilncrab2",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:8,9,10,11"
+  "n": "sunb-pargeters",
+  "c": "gsunhomes.py one ../out/sun_homes pargeters"
  },
  {
-  "n": "sunc-standman0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures standman:0,1,2,3,4,5"
+  "n": "sunb-church",
+  "c": "gsunhomes.py one ../out/sun_homes church"
  },
  {
-  "n": "sunc-standman1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures standman:6,7,8,9,10,11"
+  "n": "sunb-farmhouse",
+  "c": "gsunhomes.py one ../out/sun_homes farmhouse"
  },
  {
-  "n": "sunc-standlady0",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures standlady:0,1,2,3,4,5"
+  "n": "sunb-barn",
+  "c": "gsunhomes.py one ../out/sun_homes barn"
  },
  {
-  "n": "sunc-standlady1",
-  "c": "gsunbeasts.py creatures ../out/sun_creatures standlady:6,7,8,9,10,11"
+  "n": "sunb-pumphouse",
+  "c": "gsunhomes.py one ../out/sun_homes pumphouse"
+ },
+ {
+  "n": "sunb-limeworks",
+  "c": "gsunhomes.py one ../out/sun_homes limeworks"
+ },
+ {
+  "n": "sunb-seaview",
+  "c": "gsunhomes.py one ../out/sun_homes seaview"
+ },
+ {
+  "n": "sunb-hall",
+  "c": "gsunhomes.py one ../out/sun_homes hall"
+ },
+ {
+  "n": "sunb-backhouse",
+  "c": "gsunhomes.py one ../out/sun_homes backhouse"
+ },
+ {
+  "n": "sunb-huts",
+  "c": "gsunhomes.py one ../out/sun_homes huts"
  }
 ]
