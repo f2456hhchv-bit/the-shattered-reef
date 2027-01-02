@@ -1,54 +1,42 @@
 [
  {
-  "n": "sun-fairweather",
-  "c": "gsunpeople.py all ../out/sun_people fairweather 8"
+  "n": "sunc-turncoat0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:0,1,2,3,4"
  },
  {
-  "n": "sun-tilly",
-  "c": "gsunpeople.py all ../out/sun_people tilly 8"
+  "n": "sunc-turncoat1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:5,6,7,8,9"
  },
  {
-  "n": "sun-pargeter",
-  "c": "gsunpeople.py all ../out/sun_people pargeter 8"
+  "n": "sunc-turncoat2",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures turncoat:10,11,12,13"
  },
  {
-  "n": "sun-nettlefold",
-  "c": "gsunpeople.py all ../out/sun_people nettlefold 8"
+  "n": "sunc-kilncrab0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:0,1,2,3"
  },
  {
-  "n": "sun-barty",
-  "c": "gsunpeople.py all ../out/sun_people barty 8"
+  "n": "sunc-kilncrab1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:4,5,6,7"
  },
  {
-  "n": "sun-coyle",
-  "c": "gsunpeople.py all ../out/sun_people coyle 8"
+  "n": "sunc-kilncrab2",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures kilncrab:8,9,10,11"
  },
  {
-  "n": "sun-lovage",
-  "c": "gsunpeople.py all ../out/sun_people lovage 8"
+  "n": "sunc-standman0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures standman:0,1,2,3,4,5"
  },
  {
-  "n": "sun-sallow",
-  "c": "gsunpeople.py all ../out/sun_people sallow 8"
+  "n": "sunc-standman1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures standman:6,7,8,9,10,11"
  },
  {
-  "n": "sun-paintman",
-  "c": "gsunpeople.py all ../out/sun_people paintman 8"
+  "n": "sunc-standlady0",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures standlady:0,1,2,3,4,5"
  },
  {
-  "n": "sun-paintlady",
-  "c": "gsunpeople.py all ../out/sun_people paintlady 8"
- },
- {
-  "n": "sun-like_boy",
-  "c": "gsunpeople.py all ../out/sun_people like_boy 18"
- },
- {
-  "n": "sun-like_axolotl",
-  "c": "gsunpeople.py all ../out/sun_people like_axolotl 18"
- },
- {
-  "n": "sun-like_octopus",
-  "c": "gsunpeople.py all ../out/sun_people like_octopus 18"
+  "n": "sunc-standlady1",
+  "c": "gsunbeasts.py creatures ../out/sun_creatures standlady:6,7,8,9,10,11"
  }
 ]
