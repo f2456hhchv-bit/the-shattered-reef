@@ -65,7 +65,7 @@ def hammocks():
 def oldboat():
     """the boat Mrs Nettlefold keeps ploughing up: bow and one side, coming out of the furrows"""
     o=mt((.30,.13,.05),(.56,.29,.13),7.,.7,bump=.05);r=np.random.default_rng(3)
-    X,Y=lin(-1.9,1.9,90),lin(-1.25,1.25,60);hs=lambda x,y:.13*abs(sin(y*pi/.42))**.8*min(1,(1.9-abs(x))*3)*min(1,(1.25-abs(y))*3)+.16*math.exp(-((x/1.5)**2+((y)/.75)**2)**2)-.02;grid('so',np.array([[(x+.04*sin(y*9),y,hs(x,y)+.012*sin(x*31+y*17)) for y in Y] for x in X]),o,False,1);[orb((r.uniform(-1.6,1.6),s*r.uniform(.72,1.1),.08),r.uniform(.05,.10),o,(1.2,1,.7),10) for _ in range(14) for s in(-1,1)]
+    X,Y=lin(-1.9,1.9,90),lin(-1.25,1.25,60);hs=lambda x,y:.13*abs(sin(y*pi/.42))**.8*min(1,(1.9-abs(x))*3)*min(1,(1.25-abs(y))*3)+.16*math.exp(-((x/1.5)**2+((y)/.75)**2)**2);grid('so',np.array([[(x+.04*sin(y*9),y,hs(x,y)+.012*sin(x*31+y*17)) for y in Y] for x in X]),o,False,1);[orb((r.uniform(-1.6,1.6),s*r.uniform(.72,1.1),.08),r.uniform(.05,.10),o,(1.2,1,.7),10) for _ in range(14) for s in(-1,1)]
     tb=WOOD((.06,.20,.26),(.17,.42,.50),(.6,6,6));tr=WOOD((.50,.26,.10),(.86,.56,.28),(.6,6,6));rb=WOOD((.24,.12,.055),(.50,.28,.14));T=rot((0,1,0),-.20)@rot((1,0,0),.24);c=V(-.05,.02,.10);f=lambda u,s,q:c+T@V(1.45*u+.10*q*(u>.9),s*.62*max(.001,1-abs(u)**2.6)**.7*(.35+.65*sin(q*pi/2)),-.10+.62*q+.24*abs(u)**2.5*q)
     for s in(-1,1):
         L=K.Lot(4+s);[L.grid(np.array([[f(u,s,q0)*1.,f(u,s,q1),f(u,s,q1)-T@V(0,s*.045,0),f(u,s,q0)-T@V(0,s*.045,0)] for u in lin(-1,1,40)])[:,::(1 if s<0 else -1)],True) for q0,q1 in((.05,.36),(.32,.62),(.58,.84))];L.done('bp',tb,.006);rl('bg',np.array([f(u,s,.90) for u in lin(-1,1,30)]),[.050]*30,tr,10)
@@ -177,6 +177,8 @@ def samphire(s,sd):
 CHALK=((.72,.72,.74),(.99,.97,.93));Q_={}
 for i,(s,sd) in enumerate(((1.,3),(1.2,9))):
     Q_[f'gorse{i}']=lambda s=s,sd=sd:gorse(s,sd);Q_[f'wheat{i}']=lambda s=s,sd=sd:wheat(s*1.05,sd);Q_[f'thrift{i}']=lambda s=s,sd=sd:thrift(s*1.15,sd);Q_[f'seaholly{i}']=lambda s=s,sd=sd:seaholly(s,sd);Q_[f'tamarisk{i}']=lambda s=s,sd=sd:tamarisk(s,sd);Q_[f'samphire{i}']=lambda s=s,sd=sd:samphire(s*1.1,sd)
-for i,(n,sd,mo) in enumerate(((3,4,.30),(2,11,.20),(1,18,.34))):Q_[f'chalk{i}']=lambda n=n,sd=sd,mo=mo:(GT.boulders(1.25,sd,n,mo,1.,CHALK),1.)[1]
+Q_['chalk0']=lambda:(rk((0,.10,0),(1.05,1.,1.15),18,.20,CHALK),rk((.52,-.34,0),.55,25,.05,CHALK,.5),rk((-.50,-.30,0),.42,18,.05,CHALK,2.2),1.)[3]
+Q_['chalk1']=lambda:(rk((0,0,0),(.80,.75,1.9),18,.16,CHALK,.7),rk((.44,-.20,0),(.55,.5,.8),7,.05,CHALK),1.)[2]
+Q_['chalk2']=lambda:(rk((0,0,0),(1.2,1.,.80),25,.22,CHALK,.3),1.)[1]
 T=dict(P_)|Q_
 if __name__=='__main__':main(T,(560,560),((-pi/4,''),) if sys.argv[1]!='one' else ((-pi/4,''),(pi/4,'b')) if 'two' in os.environ.get('ROT','') else ((-pi/4,''),))

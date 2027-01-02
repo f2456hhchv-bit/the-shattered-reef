@@ -150,3 +150,12 @@ def railing(at,w,h=.42,m=None,n=None,r=.028):
 def bunting(a,b,cols,n=9,sag=.22,s=.11):
     a,b=V(*a),V(*b);t=lin(0,1,30);f=lambda u:a+(b-a)*u-V(0,0,sag*4*u*(1-u));tube('bn',np.array([f(u) for u in t]),.010,mt((.90,.86,.76),rough=.5));d=nz((b-a)*V(1,1,0))
     for i in range(n):p=f((i+.5)/n);o=mesh('fg',[tuple(p-d*s*.85),tuple(p+d*s*.85),tuple(p-V(0,0,s*1.9))],[[0,1,2]],mt(tuple(x*.85 for x in cols[i%len(cols)]),cols[i%len(cols)],9.,.45,coat=.3),False);q=o.modifiers.new('t','SOLIDIFY');q.thickness=.014
+
+def rk(p,sz,sd,mossy,col=((.34,.32,.38),(.70,.66,.68)),rz=0.):
+    """one flat-faced rock, to size, standing on the ground at p. moss lies on top in one patch with a clear edge"""
+    import gtrees as GT
+    rg=np.random.default_rng(sd+40);o1=rg.uniform(0,9,6);c0,c1=(np.array(c) for c in col)
+    def paint(v,nn,c):
+        nn=nn*(1 if (nn[:,2]*(v[:,2]-v[:,2].mean())).sum()>0 else -1);x,y,z=v[:,0],v[:,1],v[:,2];q=.5+.25*np.sin(x*5.1+o1[0]+1.7*np.sin(z*4.3+o1[1]))+.25*np.sin(y*6.3+o1[2]+1.3*np.sin(x*3.7));b=np.clip(.25+.55*q+.35*nn[:,2],0,1)[:,None];k=c0*(1-b)+c1*b;st=np.clip(np.sin(z*26+1.6*np.sin(x*3.+o1[0]))*3-2.1,0,1)*(nn[:,2]<.55);k=k*(1-.16*st[:,None])
+        e=.10*np.sin(x*11+o1[3]+1.4*np.sin(y*7+o1[4]))+.07*np.sin(y*19+x*8+o1[5])+.05*np.sin(x*27-y*13);top=z-np.percentile(z,99)+.55*mossy+.10*np.sin(x*4+o1[1]+y*3);m=np.clip((top+e*.8)*14,0,1)*np.clip((nn[:,2]-.28)*6,0,1)*(mossy>.02);g=np.array((.19,.40,.04))*(.80+.45*q[:,None]);k=k*(1-m[:,None])+g*m[:,None];w=np.clip((.10-z)/.12,0,1)[:,None]*.35;return np.clip(k*(1-w)+np.array((.24,.18,.15))*w,0,1)
+    o=clay([(GT.slabby((0,.0,.20),.47,(1.12,.92,.98),sd),(1,1,1),.012)],shiny('rock',.44,.28,.04,(9,.014)),paint,[(lambda p:p[...,2]+.02,(.3,.25,.25),.01)],k=2.9,res=.0062,name='rock');o.scale=[2.9*x for x in (sz if isinstance(sz,tuple) else (sz,)*3)];o.location=p;o.rotation_euler=(0,0,rz);return o

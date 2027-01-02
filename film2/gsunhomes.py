@@ -260,7 +260,7 @@ def one(f,nm,out,rz=-pi/4,tag='',size=None,spp=40):
     """the picture the game wants: the thing, its shadow beside it, and where its foot is. twice the game's size"""
     import json;from PIL import Image;from sprites import shoot
     from world2d import PITCH
-    W,H=size or (900,900);ox,oy=int(W*.42),int(H*.70);s=scene_(W,H,65,spp,((W/2-ox)/65,(oy-H/2)/65/math.sin(PITCH),0));b=bpy.data.objects['bounce'];b.visible_camera=False;had=set(bpy.data.objects);z=f();gather(had,rz,sc=z if isinstance(z,float) else 1.);shoot('/tmp/s_a.png');b.visible_camera=True;b.is_shadow_catcher=True
+    W,H=size or (900,900);ox,oy=int(W*.42),int(H*.70);s=scene_(W,H,65,spp,((W/2-ox)/65,(oy-H/2)/65/math.sin(PITCH),0));b=bpy.data.objects['bounce'];b.visible_camera=True;b.is_holdout=True;b.location=(0,0,-.003);had=set(bpy.data.objects);z=f();gather(had,rz,sc=z if isinstance(z,float) else 1.);shoot('/tmp/s_a.png');b.is_holdout=False;b.is_shadow_catcher=True
     for o in bpy.data.objects:
         if o is not b and o.type in('MESH','CURVE','CURVES','LIGHT'):
             o.visible_camera=False
