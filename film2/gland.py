@@ -18,7 +18,7 @@ def paint_up(mats,val=2.1,sat=1.30,rough=.40,coat=.45,lim=.92):
 _rocks=K.rocks
 def RK():m=mt((.66,.42,.23),(.92,.71,.46),3.,.34,coat=.5);m['up']=1;return m
 def shellrocks(p):
-    import gtrees;had=set(bpy.data.materials);gtrees.pebble(1.25,int(p[6]) if len(p)>6 else 1)
+    import gtrees;had=set(bpy.data.materials);gtrees.pebble(1.35,int(p[6]) if len(p)>6 else 1,1)
     for m in set(bpy.data.materials)-had:m['up']=1
 K.rocks=shellrocks
 CEL=7.4
